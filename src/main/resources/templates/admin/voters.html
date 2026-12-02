@@ -87,7 +87,7 @@
                         <tr th:each="v : ${voters}">
                             <td>
                                 <div class="rounded-circle overflow-hidden border" style="width: 48px; height: 48px;">
-                                    <img th:src="@{'/images/' + ${v.photo}}" onerror="this.src='/static/images/Screenshot.png'" class="w-100 h-100 object-fit-cover" alt="Photo">
+                                    <img th:src="@{'/images/' + ${v.photo}}" onerror="this.onerror=null;this.src='/static/images/avatar-placeholder.svg'" class="w-100 h-100 object-fit-cover" alt="Photo">
                                 </div>
                             </td>
                             <td><code class="fw-bold text-success fs-6" th:text="${v.voterId}">HrEn9AbXxtpo6jf</code></td>

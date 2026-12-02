@@ -1,0 +1,264 @@
+# Standalone Kubernetes Manifest Example (No Helm Required)
+# Deploys two completely isolated Organization Voting Services:
+#   1. Namespace: org-crce     -> Pod: voting-service -> Host: crce.voting.example.com
+#   2. Namespace: org-infosys  -> Pod: voting-service -> Host: infosys.voting.example.com
+#
+# Apply with:
+#   kubectl apply -f deploy/k8s/examples/crce-infosys-pods.yaml
+
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: org-crce
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: voting-crce-secrets
+  namespace: org-crce
+type: Opaque
+stringData:
+  db-url: "jdbc:mysql://YOUR_TIDB_OR_MYSQL_HOST:4000/votesystem_crce?useSSL=true"
+  db-user: "CHANGE_ME_CRCE_USER"
+  db-pass: "CHANGE_ME_CRCE_PASS"
+  org-admin-user: "crce_admin"
+  org-admin-pass: "CHANGE_ME_CRCE_ADMIN_PASS"
+  gemini-api-key: "CHANGE_ME_GEMINI_API_KEY"
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: voting-crce-pvc
+  namespace: org-crce
+spec:
+  accessModes: ["ReadWriteOnce"]
+  resources:
+    requests:
+      storage: 2Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: voting-service
+  namespace: org-crce
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: voting-service
+      org: crce
+  template:
+    metadata:
+      labels:
+        app: voting-service
+        org: crce
+    spec:
+      containers:
+        - name: voting-app
+          image: face-verified-voting-system:1.0.0
+          ports:
+            - containerPort: 8080
+          env:
+            - name: PORT
+              value: "8080"
+            - name: APP_ORG_NAME
+              value: "CRCE College"
+            - name: APP_ORG_TYPE
+              value: "SCHOOL_COLLEGE"
+            - name: APP_ELECTION_TITLE
+              value: "CRCE Student Council Election 2026"
+            - name: SPRING_DATASOURCE_URL
+              valueFrom:
+                secretKeyRef: { name: voting-crce-secrets, key: db-url }
+            - name: SPRING_DATASOURCE_USERNAME
+              valueFrom:
+                secretKeyRef: { name: voting-crce-secrets, key: db-user }
+            - name: SPRING_DATASOURCE_PASSWORD
+              valueFrom:
+                secretKeyRef: { name: voting-crce-secrets, key: db-pass }
+            - name: APP_ORG_ADMIN_USERNAME
+              valueFrom:
+                secretKeyRef: { name: voting-crce-secrets, key: org-admin-user }
+            - name: APP_ORG_ADMIN_PASSWORD
+              valueFrom:
+                secretKeyRef: { name: voting-crce-secrets, key: org-admin-pass }
+            - name: GEMINI_API_KEY
+              valueFrom:
+                secretKeyRef: { name: voting-crce-secrets, key: gemini-api-key }
+          livenessProbe:
+            httpGet: { path: /health, port: 8080 }
+            initialDelaySeconds: 45
+            periodSeconds: 20
+          readinessProbe:
+            httpGet: { path: /health, port: 8080 }
+            initialDelaySeconds: 25
+            periodSeconds: 10
+          volumeMounts:
+            - { name: org-data, mountPath: /app/images, subPath: images }
+            - { name: org-data, mountPath: /app/captured_faces, subPath: captured_faces }
+            - { name: org-data, mountPath: /app/keys, subPath: keys }
+      volumes:
+        - name: org-data
+          persistentVolumeClaim:
+            claimName: voting-crce-pvc
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: voting-service
+  namespace: org-crce
+spec:
+  selector:
+    app: voting-service
+    org: crce
+  ports:
+    - port: 80
+      targetPort: 8080
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: voting-ingress
+  namespace: org-crce
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: crce.voting.example.com
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: voting-service
+                port: { number: 80 }
+
+---
+# ==================== ORGANIZATION 2: INFOSYS ====================
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: org-infosys
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: voting-infosys-secrets
+  namespace: org-infosys
+type: Opaque
+stringData:
+  db-url: "jdbc:mysql://YOUR_TIDB_OR_MYSQL_HOST:4000/votesystem_infosys?useSSL=true"
+  db-user: "CHANGE_ME_INFOSYS_USER"
+  db-pass: "CHANGE_ME_INFOSYS_PASS"
+  org-admin-user: "infosys_admin"
+  org-admin-pass: "CHANGE_ME_INFOSYS_ADMIN_PASS"
+  gemini-api-key: "CHANGE_ME_GEMINI_API_KEY"
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: voting-infosys-pvc
+  namespace: org-infosys
+spec:
+  accessModes: ["ReadWriteOnce"]
+  resources:
+    requests:
+      storage: 2Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: voting-service
+  namespace: org-infosys
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: voting-service
+      org: infosys
+  template:
+    metadata:
+      labels:
+        app: voting-service
+        org: infosys
+    spec:
+      containers:
+        - name: voting-app
+          image: face-verified-voting-system:1.0.0
+          ports:
+            - containerPort: 8080
+          env:
+            - name: PORT
+              value: "8080"
+            - name: APP_ORG_NAME
+              value: "Infosys"
+            - name: APP_ORG_TYPE
+              value: "CORPORATE"
+            - name: APP_ELECTION_TITLE
+              value: "Infosys Leadership & Welfare Election 2026"
+            - name: SPRING_DATASOURCE_URL
+              valueFrom:
+                secretKeyRef: { name: voting-infosys-secrets, key: db-url }
+            - name: SPRING_DATASOURCE_USERNAME
+              valueFrom:
+                secretKeyRef: { name: voting-infosys-secrets, key: db-user }
+            - name: SPRING_DATASOURCE_PASSWORD
+              valueFrom:
+                secretKeyRef: { name: voting-infosys-secrets, key: db-pass }
+            - name: APP_ORG_ADMIN_USERNAME
+              valueFrom:
+                secretKeyRef: { name: voting-infosys-secrets, key: org-admin-user }
+            - name: APP_ORG_ADMIN_PASSWORD
+              valueFrom:
+                secretKeyRef: { name: voting-infosys-secrets, key: org-admin-pass }
+            - name: GEMINI_API_KEY
+              valueFrom:
+                secretKeyRef: { name: voting-infosys-secrets, key: gemini-api-key }
+          livenessProbe:
+            httpGet: { path: /health, port: 8080 }
+            initialDelaySeconds: 45
+            periodSeconds: 20
+          readinessProbe:
+            httpGet: { path: /health, port: 8080 }
+            initialDelaySeconds: 25
+            periodSeconds: 10
+          volumeMounts:
+            - { name: org-data, mountPath: /app/images, subPath: images }
+            - { name: org-data, mountPath: /app/captured_faces, subPath: captured_faces }
+            - { name: org-data, mountPath: /app/keys, subPath: keys }
+      volumes:
+        - name: org-data
+          persistentVolumeClaim:
+            claimName: voting-infosys-pvc
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: voting-service
+  namespace: org-infosys
+spec:
+  selector:
+    app: voting-service
+    org: infosys
+  ports:
+    - port: 80
+      targetPort: 8080
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: voting-ingress
+  namespace: org-infosys
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: infosys.voting.example.com
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: voting-service
+                port: { number: 80 }

@@ -78,6 +78,9 @@
             border-radius: 20px;
         }
     </style>
+    <link rel="icon" type="image/svg+xml" th:href="@{/static/favicon.svg}">
+    <link rel="stylesheet" th:href="@{/static/css/ui-3d.css}">
+    <script th:src="@{/static/js/ui.js}" defer></script>
 </head>
 
 <body>
@@ -124,7 +127,7 @@
     </nav>
 
     <!-- Admin Navigation Header -->
-    <nav th:fragment="adminNavbar" class="navbar navbar-expand-lg navbar-custom sticky-top">
+    <nav th:fragment="adminNavbar" class="navbar navbar-expand-xl navbar-custom sticky-top">
         <div class="container-fluid px-4">
             <a class="navbar-brand d-flex align-items-center gap-2 fw-bold" href="/admin/dashboard" style="color: var(--text-primary);">
                 <i class="fa-solid fa-shield-cat text-success fs-3"></i>

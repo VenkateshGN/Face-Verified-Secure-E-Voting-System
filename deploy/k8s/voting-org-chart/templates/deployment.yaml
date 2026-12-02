@@ -1,0 +1,97 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: voting-service
+  namespace: org-{{ .Values.org.slug }}
+  labels:
+    app: voting-service
+    org: {{ .Values.org.slug | quote }}
+spec:
+  replicas: {{ .Values.replicaCount }}
+  selector:
+    matchLabels:
+      app: voting-service
+      org: {{ .Values.org.slug | quote }}
+  template:
+    metadata:
+      labels:
+        app: voting-service
+        org: {{ .Values.org.slug | quote }}
+    spec:
+      containers:
+        - name: voting-app
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          ports:
+            - containerPort: {{ .Values.service.targetPort }}
+          env:
+            - name: PORT
+              value: {{ .Values.service.targetPort | quote }}
+            - name: APP_ORG_NAME
+              value: {{ .Values.org.name | quote }}
+            - name: APP_ORG_TYPE
+              value: {{ .Values.org.type | quote }}
+            - name: APP_ELECTION_TITLE
+              value: {{ .Values.org.electionTitle | quote }}
+            - name: GEMINI_MODEL
+              value: {{ .Values.gemini.model | quote }}
+            - name: SPRING_DATASOURCE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: voting-{{ .Values.org.slug }}-secrets
+                  key: db-url
+            - name: SPRING_DATASOURCE_USERNAME
+              valueFrom:
+                secretKeyRef:
+                  name: voting-{{ .Values.org.slug }}-secrets
+                  key: db-user
+            - name: SPRING_DATASOURCE_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: voting-{{ .Values.org.slug }}-secrets
+                  key: db-pass
+            - name: APP_ORG_ADMIN_USERNAME
+              valueFrom:
+                secretKeyRef:
+                  name: voting-{{ .Values.org.slug }}-secrets
+                  key: org-admin-user
+            - name: APP_ORG_ADMIN_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: voting-{{ .Values.org.slug }}-secrets
+                  key: org-admin-pass
+            - name: GEMINI_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: voting-{{ .Values.org.slug }}-secrets
+                  key: gemini-api-key
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: {{ .Values.service.targetPort }}
+            initialDelaySeconds: 45
+            periodSeconds: 20
+            timeoutSeconds: 5
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: {{ .Values.service.targetPort }}
+            initialDelaySeconds: 25
+            periodSeconds: 10
+            timeoutSeconds: 5
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}
+          volumeMounts:
+            - name: org-data
+              mountPath: /app/images
+              subPath: images
+            - name: org-data
+              mountPath: /app/captured_faces
+              subPath: captured_faces
+            - name: org-data
+              mountPath: /app/keys
+              subPath: keys
+      volumes:
+        - name: org-data
+          persistentVolumeClaim:
+            claimName: voting-{{ .Values.org.slug }}-pvc

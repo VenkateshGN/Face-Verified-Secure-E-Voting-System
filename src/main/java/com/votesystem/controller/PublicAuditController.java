@@ -1,5 +1,6 @@
 package com.votesystem.controller;
 
+import com.votesystem.config.TenantConfig;
 import com.votesystem.model.Candidate;
 import com.votesystem.model.Position;
 import com.votesystem.repository.CandidateRepository;
@@ -28,11 +29,13 @@ public class PublicAuditController {
     private final VoteRepository voteRepo;
     private final com.votesystem.repository.VoterRepository voterRepo;
     private final com.votesystem.repository.ElectionSettingRepository electionRepo;
+    private final TenantConfig tenantConfig;
 
     public PublicAuditController(VoteIntegrityService integrityService, BlockchainService blockchainService,
                                  PositionRepository positionRepo, CandidateRepository candidateRepo,
                                  VoteRepository voteRepo, com.votesystem.repository.VoterRepository voterRepo,
-                                 com.votesystem.repository.ElectionSettingRepository electionRepo) {
+                                 com.votesystem.repository.ElectionSettingRepository electionRepo,
+                                 TenantConfig tenantConfig) {
         this.integrityService = integrityService;
         this.blockchainService = blockchainService;
         this.positionRepo = positionRepo;
@@ -40,6 +43,7 @@ public class PublicAuditController {
         this.voteRepo = voteRepo;
         this.voterRepo = voterRepo;
         this.electionRepo = electionRepo;
+        this.tenantConfig = tenantConfig;
     }
 
     @org.springframework.web.bind.annotation.ModelAttribute("electionSetting")
@@ -132,5 +136,28 @@ public class PublicAuditController {
         response.put("positions", positionsData);
         response.put("totalVotes", voteRepo.count());
         return ResponseEntity.ok(response);
+    }
+
+    /**
+     * Health & tenant readiness probe for Docker HEALTHCHECK and Kubernetes liveness/readiness probes.
+     */
+    @GetMapping("/health")
+    @ResponseBody
+    public ResponseEntity<Map<String, Object>> health() {
+        Map<String, Object> body = new LinkedHashMap<>();
+        try {
+            BlockchainService.BlockchainValidationResult chainResult = blockchainService.validateBlockchain();
+            body.put("status", "UP");
+            body.put("organization", tenantConfig.getTenantOrganization());
+            body.put("dedicatedTenantMode", tenantConfig.isDedicatedOrgMode());
+            body.put("blockchainValid", chainResult.isValid());
+            body.put("totalBlocks", chainResult.getTotalBlocks());
+            return ResponseEntity.ok(body);
+        } catch (Exception ex) {
+            body.put("status", "DOWN");
+            body.put("organization", tenantConfig.getTenantOrganization());
+            body.put("error", ex.getMessage());
+            return ResponseEntity.status(503).body(body);
+        }
     }
 }

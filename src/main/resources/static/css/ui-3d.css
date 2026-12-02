@@ -1,0 +1,245 @@
+/* =====================================================================
+   Aurora 3D Theme — layered on top of the base emerald theme.
+   Loaded after the layout <style> block so it wins the cascade.
+   ===================================================================== */
+
+:root {
+    --ui-accent: #10b981;
+    --ui-accent-2: #06b6d4;
+    --ui-accent-3: #6366f1;
+    --ui-ink: #064e3b;
+    --ui-ring: rgba(16, 185, 129, 0.30);
+    --ui-shadow-soft: 0 10px 30px rgba(6, 78, 59, 0.08);
+    --ui-shadow-lift: 0 24px 60px rgba(6, 78, 59, 0.16);
+}
+
+/* ---------- Animated aurora backdrop ---------- */
+body {
+    position: relative;
+}
+
+body::before {
+    content: "";
+    position: fixed;
+    inset: -25vmax;
+    z-index: -2;
+    pointer-events: none;
+    background:
+        radial-gradient(38vmax 38vmax at 18% 22%, rgba(16, 185, 129, 0.26), transparent 60%),
+        radial-gradient(34vmax 34vmax at 82% 12%, rgba(99, 102, 241, 0.20), transparent 62%),
+        radial-gradient(40vmax 40vmax at 70% 85%, rgba(6, 182, 212, 0.18), transparent 60%),
+        radial-gradient(30vmax 30vmax at 25% 80%, rgba(52, 211, 153, 0.16), transparent 65%);
+    filter: blur(26px) saturate(115%);
+    animation: ui-aurora 26s ease-in-out infinite alternate;
+}
+
+@keyframes ui-aurora {
+    0%   { transform: translate3d(-2%, -1%, 0) rotate(0deg) scale(1); }
+    50%  { transform: translate3d(2%, 2%, 0) rotate(2deg) scale(1.06); }
+    100% { transform: translate3d(-1%, 1%, 0) rotate(-2deg) scale(1.02); }
+}
+
+/* faint engineering grid that fades out downward */
+body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-image:
+        linear-gradient(rgba(6, 78, 59, 0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(6, 78, 59, 0.035) 1px, transparent 1px);
+    background-size: 44px 44px;
+    -webkit-mask-image: radial-gradient(ellipse at 50% 0%, #000 30%, transparent 75%);
+    mask-image: radial-gradient(ellipse at 50% 0%, #000 30%, transparent 75%);
+}
+
+/* ---------- Glass cards with 3D tilt + glare ---------- */
+.glass-card {
+    position: relative;
+    background: linear-gradient(150deg, rgba(255, 255, 255, 0.90), rgba(255, 255, 255, 0.66));
+    border: 1px solid rgba(255, 255, 255, 0.70);
+    box-shadow: var(--ui-shadow-soft);
+    backdrop-filter: blur(18px) saturate(140%);
+    -webkit-backdrop-filter: blur(18px) saturate(140%);
+    transform-style: preserve-3d;
+    transition: transform 0.32s cubic-bezier(0.2, 0.8, 0.2, 1),
+                box-shadow 0.35s ease,
+                border-color 0.3s ease;
+    will-change: transform;
+}
+
+.glass-card::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background: radial-gradient(440px circle at var(--mx, 50%) var(--my, 0%),
+                rgba(255, 255, 255, 0.5), transparent 40%);
+    opacity: 0;
+    transition: opacity 0.35s ease;
+}
+
+.glass-card.ui-tilting::after {
+    opacity: 0.95;
+}
+
+.glass-card.ui-tilting {
+    box-shadow: var(--ui-shadow-lift);
+    border-color: var(--ui-ring);
+}
+
+/* ---------- Navbar ---------- */
+.navbar-custom {
+    background: rgba(255, 255, 255, 0.72);
+    border-bottom: 1px solid rgba(16, 185, 129, 0.16);
+    backdrop-filter: blur(16px) saturate(160%);
+    -webkit-backdrop-filter: blur(16px) saturate(160%);
+    transition: box-shadow 0.3s ease, background 0.3s ease;
+}
+
+.navbar-custom.ui-scrolled {
+    background: rgba(255, 255, 255, 0.92);
+    box-shadow: 0 10px 30px rgba(6, 78, 59, 0.10);
+}
+
+/* let the admin bar wrap instead of overflowing on narrow desktops */
+.navbar-custom .navbar-collapse {
+    flex-wrap: wrap;
+}
+
+.navbar-custom .navbar-nav {
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.15rem;
+}
+
+.navbar-custom .nav-link {
+    padding: 0.42rem 0.6rem;
+    border-radius: 11px;
+    font-size: 0.93rem;
+    transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+
+.navbar-custom .nav-link:hover {
+    background: rgba(16, 185, 129, 0.10);
+    transform: translateY(-1px);
+}
+
+.navbar-custom .nav-link.ui-active {
+    background: linear-gradient(120deg, rgba(16, 185, 129, 0.16), rgba(6, 182, 212, 0.12));
+    color: #047857 !important;
+    box-shadow: inset 0 0 0 1px rgba(16, 185, 129, 0.22);
+}
+
+.navbar-custom .navbar-collapse > .d-flex {
+    flex-wrap: wrap;
+    row-gap: 0.35rem;
+}
+
+/* keep the admin name/title compact so it cannot stretch the bar */
+.navbar-custom .text-end {
+    max-width: 170px;
+}
+
+.navbar-custom .text-end > span,
+.navbar-custom .text-end > small {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* gradient brand wordmark */
+.navbar-brand > div > span:first-child {
+    background: linear-gradient(100deg, #047857, #0891b2);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+/* ---------- Buttons ---------- */
+.btn {
+    transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+.btn:active,
+.btn.ui-pressed {
+    transform: scale(0.97);
+}
+
+.btn-emerald {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(135deg, #10b981, #059669);
+    box-shadow: 0 10px 24px rgba(16, 185, 129, 0.26);
+}
+
+.btn-emerald::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: -60%;
+    width: 45%;
+    height: 100%;
+    background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+    transform: skewX(-18deg);
+    transition: left 0.55s ease;
+}
+
+.btn-emerald:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 16px 34px rgba(16, 185, 129, 0.34);
+}
+
+.btn-emerald:hover::before {
+    left: 115%;
+}
+
+/* ---------- Utility + controls ---------- */
+.text-gradient {
+    background: linear-gradient(100deg, #059669 0%, #0891b2 55%, #6366f1 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent !important;
+    -webkit-text-fill-color: transparent;
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: rgba(16, 185, 129, 0.55);
+    box-shadow: 0 0 0 0.25rem rgba(16, 185, 129, 0.16);
+    transition: box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.badge {
+    letter-spacing: 0.1px;
+}
+
+/* ---------- Scroll reveal ---------- */
+.ui-reveal {
+    opacity: 0;
+    transform: translateY(16px);
+    transition: opacity 0.6s ease,
+                transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.ui-reveal.ui-in {
+    opacity: 1;
+    transform: none;
+}
+
+/* ---------- Reduced motion & print ---------- */
+@media (prefers-reduced-motion: reduce) {
+    body::before { animation: none; }
+    .ui-reveal { opacity: 1; transform: none; transition: none; }
+    .glass-card, .btn, .btn-emerald::before { transition: none; }
+}
+
+@media print {
+    body::before,
+    body::after { display: none !important; }
+    .ui-reveal { opacity: 1 !important; transform: none !important; }
+    .glass-card { box-shadow: none !important; backdrop-filter: none !important; }
+}

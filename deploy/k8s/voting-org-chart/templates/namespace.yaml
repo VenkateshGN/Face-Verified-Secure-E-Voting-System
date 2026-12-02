@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: org-{{ .Values.org.slug }}
+  labels:
+    app.kubernetes.io/part-of: secure-voting-system
+    voting.org/slug: {{ .Values.org.slug | quote }}

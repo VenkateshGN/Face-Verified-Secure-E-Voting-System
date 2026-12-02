@@ -1,0 +1,6 @@
+apiVersion: v2
+name: voting-org-service
+description: Helm chart to deploy an isolated Face-Verified Secure E-Voting pod & namespace per organization
+type: application
+version: 1.0.0
+appVersion: "1.0.0"

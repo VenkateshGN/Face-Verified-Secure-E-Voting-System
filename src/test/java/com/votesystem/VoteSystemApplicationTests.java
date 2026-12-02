@@ -70,6 +70,9 @@ class VoteSystemApplicationTests {
     @Autowired
     private com.votesystem.service.GeminiAiService geminiAiService;
 
+    @Autowired
+    private com.votesystem.config.TenantConfig tenantConfig;
+
     @Test
     void contextLoads() {
         assertNotNull(cryptoService);
@@ -630,5 +633,50 @@ class VoteSystemApplicationTests {
         assertFalse(plan.getPositions().isEmpty(), "Position should be recognized");
         assertFalse(plan.getCandidates().isEmpty(), "Candidate should be recognized");
         assertFalse(plan.getVoters().isEmpty(), "Voters should be recognized");
+    }
+
+    @Test
+    void testHealthEndpointAndTenantConfigDefaults() {
+        assertFalse(tenantConfig.isDedicatedOrgMode(), "Default mode should be multi-org (ALL)");
+        assertEquals("ALL", tenantConfig.getTenantOrganization());
+
+        org.springframework.http.ResponseEntity<java.util.Map<String, Object>> resp = publicAuditController.health();
+        assertEquals(200, resp.getStatusCode().value());
+        assertNotNull(resp.getBody());
+        assertEquals("UP", resp.getBody().get("status"));
+        assertEquals("ALL", resp.getBody().get("organization"));
+        assertEquals(Boolean.FALSE, resp.getBody().get("dedicatedTenantMode"));
+        assertEquals(Boolean.TRUE, resp.getBody().get("blockchainValid"));
+        assertTrue(((Number) resp.getBody().get("totalBlocks")).longValue() >= 1L);
+    }
+
+    @Test
+    void testDedicatedPodOrgIsolationEnforcement() {
+        String ts = String.valueOf(System.currentTimeMillis());
+        Voter infosysVoter = new Voter("POD_INFY_" + ts, passwordEncoder.encode("secret123"), "Riya", "Sen", "p.png", "riya@infosys.com");
+        infosysVoter.setOrganization("Infosys");
+        infosysVoter.setVoterCategory("EMPLOYEE");
+        voterRepo.save(infosysVoter);
+
+        String originalOrg = (String) org.springframework.test.util.ReflectionTestUtils.getField(tenantConfig, "tenantOrganization");
+        try {
+            org.springframework.test.util.ReflectionTestUtils.setField(tenantConfig, "tenantOrganization", "CRCE College");
+            assertTrue(tenantConfig.isDedicatedOrgMode());
+            assertEquals("CRCE College", tenantConfig.getTenantOrganization());
+            assertEquals("CRCE College Leadership Election 2026", tenantConfig.getTenantElectionTitle());
+
+            org.springframework.mock.web.MockHttpSession session = new org.springframework.mock.web.MockHttpSession();
+            org.springframework.web.servlet.mvc.support.RedirectAttributesModelMap redirectAttrs =
+                    new org.springframework.web.servlet.mvc.support.RedirectAttributesModelMap();
+
+            String view = voterAuthController.handleLogin(infosysVoter.getVoterId(), "secret123", null, session, redirectAttrs);
+            assertEquals("redirect:/login", view);
+            String err = (String) redirectAttrs.getFlashAttributes().get("error");
+            assertNotNull(err, "Cross-organization voter must be rejected on dedicated org pod");
+            assertTrue(err.contains("CRCE College"), "Error should indicate dedicated pod organization");
+        } finally {
+            org.springframework.test.util.ReflectionTestUtils.setField(tenantConfig, "tenantOrganization", originalOrg);
+            voterRepo.delete(infosysVoter);
+        }
     }
 }

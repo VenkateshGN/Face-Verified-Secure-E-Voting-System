@@ -15,10 +15,10 @@
                         <div th:if="${effectiveOrg != null and effectiveOrg != '' and effectiveOrg != 'ALL'}" class="mb-2">
                             <span class="badge bg-primary text-white px-3 py-1 rounded-pill shadow-sm">
                                 <i class="fa-solid fa-building me-1"></i>
-                                <span th:text="${effectiveOrg}">Infosys</span> Corporate Voting Portal
+                                <span th:text="${effectiveOrg}">Infosys</span> Voting Portal
                             </span>
                         </div>
-                        <h2 class="fw-bold text-success mb-1" th:text="${electionSetting != null ? electionSetting.electionTitle : 'Secure Leadership E-Voting'}">Secure E-Voting</h2>
+                        <h2 class="fw-bold text-gradient mb-1" th:text="${electionSetting != null ? electionSetting.electionTitle : 'Secure Leadership E-Voting'}">Secure E-Voting</h2>
                         <p class="text-muted small mb-2" th:text="${electionSetting != null ? electionSetting.electionSubtitle : 'Multi-Factor Biometric & OTP Authenticated Ballot Portal'}">Multi-Factor Biometric & OTP Authenticated Ballot Portal</p>
                         <div class="mb-2" th:if="${electionSetting != null}">
                             <span class="badge rounded-pill px-3 py-1" th:classappend="${electionSetting.organizationTypeBadgeClass}">

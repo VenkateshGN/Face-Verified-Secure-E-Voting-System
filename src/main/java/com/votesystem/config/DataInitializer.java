@@ -22,40 +22,55 @@ public class DataInitializer implements CommandLineRunner {
     private final VoterRepository voterRepo;
     private final ElectionSettingRepository electionRepo;
     private final PasswordEncoder passwordEncoder;
+    private final TenantConfig tenantConfig;
 
     public DataInitializer(AdminRepository adminRepo, PositionRepository positionRepo,
                            CandidateRepository candidateRepo, VoterRepository voterRepo,
-                           ElectionSettingRepository electionRepo, PasswordEncoder passwordEncoder) {
+                           ElectionSettingRepository electionRepo, PasswordEncoder passwordEncoder,
+                           TenantConfig tenantConfig) {
         this.adminRepo = adminRepo;
         this.positionRepo = positionRepo;
         this.candidateRepo = candidateRepo;
         this.voterRepo = voterRepo;
         this.electionRepo = electionRepo;
         this.passwordEncoder = passwordEncoder;
+        this.tenantConfig = tenantConfig;
     }
 
     @Override
     public void run(String... args) throws Exception {
-        log.info("Checking database initialization...");
+        log.info("Checking database initialization (tenantMode={}, org={})...",
+                tenantConfig.isDedicatedOrgMode() ? "DEDICATED_POD" : "MULTI_ORG",
+                tenantConfig.getTenantOrganization());
 
         // 1. Election Setting
+        String defaultOrgName = tenantConfig.isDedicatedOrgMode()
+                ? tenantConfig.getTenantOrganization()
+                : "Apex Multi-Org Leadership Council";
+        String defaultOrgType = tenantConfig.isDedicatedOrgMode()
+                ? tenantConfig.getTenantType()
+                : "GENERAL";
+        String defaultElectionTitle = tenantConfig.isDedicatedOrgMode()
+                ? tenantConfig.getTenantElectionTitle()
+                : "Annual Leadership Election 2026";
+
         if (electionRepo.count() == 0) {
-            ElectionSetting setting = new ElectionSetting("Apex Multi-Org Leadership Council", "GENERAL", "Annual Leadership Election 2026", "ACTIVE");
+            ElectionSetting setting = new ElectionSetting(defaultOrgName, defaultOrgType, defaultElectionTitle, "ACTIVE");
             setting.setElectionSubtitle("Universal leader election platform for schools, companies, and organizations.");
             setting.setVoterIdLabel("Voter / Student / Employee ID");
             setting.setSymbolLabel("Emblem / House Badge / Logo");
             setting.setEmergencyKey("VOTE2026");
             electionRepo.save(setting);
-            log.info("Default multi-org election settings created.");
+            log.info("Default election settings created for organization: {}", defaultOrgName);
         } else {
             ElectionSetting s = electionRepo.findAll().get(0);
             boolean changed = false;
             if (s.getOrganizationName() == null || s.getOrganizationName().isBlank()) {
-                s.setOrganizationName("Apex Multi-Org Leadership Council");
+                s.setOrganizationName(defaultOrgName);
                 changed = true;
             }
             if (s.getOrganizationType() == null || s.getOrganizationType().isBlank()) {
-                s.setOrganizationType("GENERAL");
+                s.setOrganizationType(defaultOrgType);
                 changed = true;
             }
             if (s.getElectionSubtitle() == null) {
@@ -91,6 +106,26 @@ public class DataInitializer implements CommandLineRunner {
             log.info("Default super admin created: Username: Venkatesh | Password: password");
         }
 
+        // Dedicated Organization Admin from environment (when running per-org container/pod)
+        if (tenantConfig.isDedicatedOrgMode()
+                && !tenantConfig.getTenantAdminUsername().isBlank()
+                && !tenantConfig.getTenantAdminPassword().isBlank()
+                && !adminRepo.existsByUsername(tenantConfig.getTenantAdminUsername())) {
+            Admin orgAdmin = new Admin();
+            orgAdmin.setUsername(tenantConfig.getTenantAdminUsername());
+            orgAdmin.setPassword(passwordEncoder.encode(tenantConfig.getTenantAdminPassword()));
+            orgAdmin.setFirstname(tenantConfig.getTenantOrganization());
+            orgAdmin.setLastname("Admin");
+            orgAdmin.setPhoto("admin.jpg");
+            orgAdmin.setRole("ORG_ADMIN");
+            orgAdmin.setOrganization(tenantConfig.getTenantOrganization());
+            orgAdmin.setOrganizerTitle(tenantConfig.getTenantOrganization() + " Election Organizer");
+            orgAdmin.setCreatedOn(LocalDate.now());
+            adminRepo.save(orgAdmin);
+            log.info("Dedicated pod ORG_ADMIN created for '{}': Username: {}",
+                    tenantConfig.getTenantOrganization(), tenantConfig.getTenantAdminUsername());
+        }
+
         // Dedicated Infosys Organizer Admin is registered by Super Admin via /admin/organizers
 
         // Migrate any existing admins
@@ -113,6 +148,24 @@ public class DataInitializer implements CommandLineRunner {
         }
 
         // 3. Positions
+        if (tenantConfig.isDedicatedOrgMode()) {
+            if (positionRepo.count() == 0) {
+                String org = tenantConfig.getTenantOrganization();
+                String scope = "SCHOOL_COLLEGE".equalsIgnoreCase(tenantConfig.getTenantType()) ? "STUDENT" : "OFFICE_ORGANIZATION";
+                Position p1 = new Position("SCHOOL_COLLEGE".equalsIgnoreCase(tenantConfig.getTenantType())
+                        ? "Student Council President"
+                        : "Executive Chairperson", 1, 1, scope, "ALL", org);
+                Position p2 = new Position("SCHOOL_COLLEGE".equalsIgnoreCase(tenantConfig.getTenantType())
+                        ? "Cultural & Sports Secretary"
+                        : "Board Secretary", 1, 2, scope, "ALL", org);
+                positionRepo.save(p1);
+                positionRepo.save(p2);
+                log.info("Dedicated pod starter positions created for organization: {}", org);
+            }
+            log.info("System initialization complete (dedicated pod for {}).", tenantConfig.getTenantOrganization());
+            return;
+        }
+
         Position mla;
         Position mp;
         if (positionRepo.count() == 0) {

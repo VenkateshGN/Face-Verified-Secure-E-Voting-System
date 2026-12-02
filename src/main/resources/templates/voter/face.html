@@ -61,7 +61,7 @@
                             <div class="card p-2 border-0 rounded-4 bg-light text-center">
                                 <small class="text-muted fw-bold mb-1">Registered ID Photo</small>
                                 <div class="mx-auto rounded-3 overflow-hidden border" style="width: 100px; height: 100px;">
-                                    <img th:src="@{'/images/' + ${voter.photo}}" onerror="this.src='/static/images/Screenshot.png'" class="w-100 h-100 object-fit-cover" alt="Registered Photo">
+                                    <img th:src="@{'/images/' + ${voter.photo}}" onerror="this.onerror=null;this.src='/static/images/avatar-placeholder.svg'" class="w-100 h-100 object-fit-cover" alt="Registered Photo">
                                 </div>
                                 <small class="text-success mt-1" th:text="${voter.voterId}">VOTER_ID</small>
                             </div>

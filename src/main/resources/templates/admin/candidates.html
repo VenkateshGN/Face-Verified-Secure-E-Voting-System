@@ -58,7 +58,7 @@
                         <tr th:each="cand : ${candidates}" class="candidate-row" th:data-pos-id="${cand.position != null ? cand.position.id : ''}" th:data-org="${cand.organization}">
                             <td>
                                 <div class="rounded-circle overflow-hidden border" style="width: 48px; height: 48px;">
-                                    <img th:src="@{'/images/' + ${cand.photo}}" onerror="this.src='/static/images/Screenshot.png'" class="w-100 h-100 object-fit-cover" alt="Photo">
+                                    <img th:src="@{'/images/' + ${cand.photo}}" onerror="this.onerror=null;this.src='/static/images/avatar-placeholder.svg'" class="w-100 h-100 object-fit-cover" alt="Photo">
                                 </div>
                             </td>
                             <td>

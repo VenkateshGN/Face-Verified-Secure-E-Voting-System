@@ -1,5 +1,6 @@
 package com.votesystem.controller;
 
+import com.votesystem.config.TenantConfig;
 import com.votesystem.model.ElectionSetting;
 import com.votesystem.model.Voter;
 import com.votesystem.repository.ElectionSettingRepository;
@@ -10,6 +11,7 @@ import com.votesystem.service.FaceVerificationService.FaceVerificationResult;
 import com.votesystem.service.FaceVerificationService.LivenessChallenge;
 import com.votesystem.service.OtpService;
 import com.votesystem.service.OtpService.OtpValidationResult;
+import com.votesystem.util.OrgMatcher;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 import org.slf4j.Logger;
@@ -33,16 +35,19 @@ public class VoterAuthController {
     private final FaceVerificationService faceService;
     private final OtpService otpService;
     private final ElectionScheduleService scheduleService;
+    private final TenantConfig tenantConfig;
 
     public VoterAuthController(VoterRepository voterRepo, ElectionSettingRepository electionRepo,
                                PasswordEncoder passwordEncoder, FaceVerificationService faceService,
-                               OtpService otpService, ElectionScheduleService scheduleService) {
+                               OtpService otpService, ElectionScheduleService scheduleService,
+                               TenantConfig tenantConfig) {
         this.voterRepo = voterRepo;
         this.electionRepo = electionRepo;
         this.passwordEncoder = passwordEncoder;
         this.faceService = faceService;
         this.otpService = otpService;
         this.scheduleService = scheduleService;
+        this.tenantConfig = tenantConfig;
     }
 
     @GetMapping("/")
@@ -68,10 +73,13 @@ public class VoterAuthController {
         }
 
         String effectiveOrg = (pathOrg != null && !pathOrg.isBlank()) ? pathOrg.trim() : (queryOrg != null ? queryOrg.trim() : null);
+        if ((effectiveOrg == null || effectiveOrg.isBlank()) && session.getAttribute("targetOrg") != null) {
+            effectiveOrg = (String) session.getAttribute("targetOrg");
+        } else if ((effectiveOrg == null || effectiveOrg.isBlank()) && tenantConfig.isDedicatedOrgMode()) {
+            effectiveOrg = tenantConfig.getTenantOrganization();
+        }
         if (effectiveOrg != null && !effectiveOrg.isBlank()) {
             session.setAttribute("targetOrg", effectiveOrg);
-        } else if (session.getAttribute("targetOrg") != null) {
-            effectiveOrg = (String) session.getAttribute("targetOrg");
         }
 
         boolean isVoterPortalRoute = request.getRequestURI().contains("/vote");
@@ -113,6 +121,13 @@ public class VoterAuthController {
         Voter voter = voterOpt.get();
         if (!passwordEncoder.matches(password, voter.getPassword())) {
             redirectAttrs.addFlashAttribute("error", "Incorrect Password.");
+            return "redirect:/login" + orgQuerySuffix;
+        }
+
+        if (tenantConfig.isDedicatedOrgMode()
+                && !OrgMatcher.matches(tenantConfig.getTenantOrganization(), voter.getOrganization())) {
+            redirectAttrs.addFlashAttribute("error", "This portal instance is dedicated exclusively to "
+                    + tenantConfig.getTenantOrganization() + ". Your account belongs to " + voter.getOrganizationDisplayName() + ".");
             return "redirect:/login" + orgQuerySuffix;
         }
 

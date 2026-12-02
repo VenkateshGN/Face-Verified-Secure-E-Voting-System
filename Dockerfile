@@ -19,4 +19,7 @@ COPY --from=builder /app/target/face-verified-voting-system-1.0.0.jar app.jar
 ENV PORT=8080
 EXPOSE 8080
 
+HEALTHCHECK --interval=30s --timeout=5s --start-period=45s --retries=3 \
+  CMD wget -qO- "http://localhost:${PORT}/health" || exit 1
+
 ENTRYPOINT ["sh", "-c", "java -Dserver.port=${PORT} -jar app.jar"]

@@ -10,7 +10,7 @@
             <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
                 <div>
                     <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
-                        <span class="badge bg-success bg-opacity-15 text-success rounded-pill px-3 py-1">
+                        <span class="badge bg-success bg-opacity-10 text-success rounded-pill px-3 py-1">
                             <i class="fa-solid fa-vote-yea me-1"></i> Official Digital Ballot
                         </span>
                         <span class="badge rounded-pill px-3 py-1" th:if="${electionSetting != null}" th:classappend="${electionSetting.organizationTypeBadgeClass}">
@@ -148,7 +148,7 @@
                         <div class="card h-100 border rounded-4 candidate-card p-3 shadow-sm bg-white" style="cursor: pointer; transition: all 0.25s ease;">
                             <div class="d-flex align-items-center gap-3 mb-3">
                                 <div class="rounded-circle overflow-hidden border border-2 border-success border-opacity-25" style="width: 64px; height: 64px; min-width: 64px;">
-                                    <img th:src="@{'/images/' + ${cand.photo}}" onerror="this.src='/static/images/Screenshot.png'" class="w-100 h-100 object-fit-cover" alt="Candidate Photo">
+                                    <img th:src="@{'/images/' + ${cand.photo}}" onerror="this.onerror=null;this.src='/static/images/avatar-placeholder.svg'" class="w-100 h-100 object-fit-cover" alt="Candidate Photo">
                                 </div>
                                 <div class="flex-grow-1">
                                     <h5 class="fw-bold mb-0 text-dark" th:text="${cand.fullName}">Candidate Name</h5>
@@ -366,7 +366,7 @@
                         if (timerBox) timerBox.className = 'p-3 rounded-circle bg-danger bg-opacity-10 text-danger';
                     } else if (remainingSeconds <= 300) {
                         timerEl.className = 'badge bg-warning text-dark px-4 py-2 rounded-4 fs-3 font-monospace fw-bold shadow-sm';
-                        if (timerBox) timerBox.className = 'p-3 rounded-circle bg-warning bg-opacity-15 text-warning';
+                        if (timerBox) timerBox.className = 'p-3 rounded-circle bg-warning bg-opacity-10 text-warning';
                     }
                 }
 

@@ -11,7 +11,7 @@
                     
                     <div class="d-flex align-items-center gap-3 border-bottom pb-3 mb-4">
                         <div class="rounded-circle overflow-hidden border border-success border-2" style="width: 64px; height: 64px;">
-                            <img th:src="@{'/images/' + ${admin.photo}}" onerror="this.src='/static/images/Screenshot.png'" class="w-100 h-100 object-fit-cover" alt="Admin Photo">
+                            <img th:src="@{'/images/' + ${admin.photo}}" onerror="this.onerror=null;this.src='/static/images/avatar-placeholder.svg'" class="w-100 h-100 object-fit-cover" alt="Admin Photo">
                         </div>
                         <div>
                             <h4 class="fw-bold text-success mb-0">Administrator Profile</h4>
