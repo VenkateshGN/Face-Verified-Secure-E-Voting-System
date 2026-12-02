@@ -41,6 +41,7 @@ public class AdminController {
     private final AuditLogRepository auditRepo;
     private final TamperLogRepository tamperRepo;
     private final ElectionSettingRepository electionRepo;
+    private final BlockchainBlockRepository blockchainRepo;
     private final PasswordEncoder passwordEncoder;
     private final VoteIntegrityService integrityService;
     private final BlockchainService blockchainService;
@@ -53,6 +54,7 @@ public class AdminController {
                            CandidateRepository candidateRepo, VoterRepository voterRepo,
                            VoteRepository voteRepo, AuditLogRepository auditRepo,
                            TamperLogRepository tamperRepo, ElectionSettingRepository electionRepo,
+                           BlockchainBlockRepository blockchainRepo,
                            PasswordEncoder passwordEncoder, VoteIntegrityService integrityService,
                            BlockchainService blockchainService, FileStorageService fileStorageService,
                            QrCodeService qrCodeService,
@@ -66,6 +68,7 @@ public class AdminController {
         this.auditRepo = auditRepo;
         this.tamperRepo = tamperRepo;
         this.electionRepo = electionRepo;
+        this.blockchainRepo = blockchainRepo;
         this.passwordEncoder = passwordEncoder;
         this.integrityService = integrityService;
         this.blockchainService = blockchainService;
@@ -480,7 +483,7 @@ public class AdminController {
                                 @RequestParam("firstname") String firstname,
                                 @RequestParam("lastname") String lastname,
                                 @RequestParam("platform") String platform,
-                                @RequestParam(value = "organization", defaultValue = "Infosys") String organization,
+                                @RequestParam(value = "organization", defaultValue = "") String organization,
                                 @RequestParam(value = "photo", required = false) MultipartFile photoFile,
                                 @RequestParam(value = "symbol", required = false) MultipartFile symbolFile,
                                 HttpSession session,
@@ -518,12 +521,12 @@ public class AdminController {
         if (!isSuper) {
             candidate.setOrganization(adminOrg);
         } else {
-            if (organization != null && !organization.isBlank() && !"Infosys".equalsIgnoreCase(organization)) {
+            if (organization != null && !organization.isBlank() && !"General".equalsIgnoreCase(organization)) {
                 candidate.setOrganization(organization.trim());
             } else if (position.getTargetOrganization() != null && !position.getTargetOrganization().isBlank() && !"ALL".equalsIgnoreCase(position.getTargetOrganization())) {
                 candidate.setOrganization(position.getTargetOrganization().trim());
             } else {
-                candidate.setOrganization(organization != null && !organization.isBlank() ? organization.trim() : "Infosys");
+                candidate.setOrganization(organization != null && !organization.isBlank() ? organization.trim() : "General");
             }
         }
 
@@ -620,7 +623,7 @@ public class AdminController {
                             @RequestParam("email") String email,
                             @RequestParam(value = "voterCategory", defaultValue = "STUDENT") String voterCategory,
                             @RequestParam(value = "department", defaultValue = "General") String department,
-                            @RequestParam(value = "organization", defaultValue = "Infosys") String organization,
+                            @RequestParam(value = "organization", defaultValue = "General") String organization,
                             @RequestParam(value = "password", required = false) String password,
                             @RequestParam(value = "photo", required = false) MultipartFile photoFile,
                             HttpSession session,
@@ -662,7 +665,7 @@ public class AdminController {
         if (!isSuper) {
             voter.setOrganization(adminOrg);
         } else {
-            voter.setOrganization(organization != null && !organization.isBlank() ? organization.trim() : "Infosys");
+            voter.setOrganization(organization != null && !organization.isBlank() ? organization.trim() : "General");
         }
 
         if (photoFile != null && !photoFile.isEmpty()) {
@@ -682,7 +685,7 @@ public class AdminController {
                               @RequestParam("email") String email,
                               @RequestParam("voterCategory") String voterCategory,
                               @RequestParam(value = "department", defaultValue = "General") String department,
-                              @RequestParam(value = "organization", defaultValue = "Infosys") String organization,
+                              @RequestParam(value = "organization", defaultValue = "General") String organization,
                               HttpSession session,
                               RedirectAttributes redirectAttrs) {
         Admin admin = getLoggedInAdmin(session);
@@ -708,7 +711,7 @@ public class AdminController {
         if (!isSuper) {
             voter.setOrganization(adminOrg);
         } else {
-            voter.setOrganization(organization != null && !organization.isBlank() ? organization.trim() : "Infosys");
+            voter.setOrganization(organization != null && !organization.isBlank() ? organization.trim() : "General");
         }
         voterRepo.save(voter);
         redirectAttrs.addFlashAttribute("success", "Voter electorate profile updated successfully.");
@@ -1193,92 +1196,57 @@ public class AdminController {
         String preset = presetType.trim().toUpperCase();
 
         if ("SCHOOL_COLLEGE".equals(preset)) {
-            s.setOrganizationName("Delhi Public School / St. Xavier's College");
+            s.setOrganizationName("University Student Council");
             s.setOrganizationType("SCHOOL_COLLEGE");
-            s.setElectionTitle("Annual Student Council Leadership Election 2026");
-            s.setElectionSubtitle("Electing Head Boy, Head Girl, Sports Captain, Cultural Secretary, and House Representatives.");
+            s.setElectionTitle("Student Council Election");
+            s.setElectionSubtitle("Student leadership and campus representative voting.");
             s.setVoterIdLabel("Student Roll Number / PRN");
-            s.setSymbolLabel("House Badge / Club Emblem");
+            s.setSymbolLabel("House Badge / Emblem");
 
             if (populatePositions) {
-                positionRepo.save(new Position("Student Council President / Head Boy", 1, 1, "STUDENT"));
-                positionRepo.save(new Position("Student Council Vice President / Head Girl", 1, 2, "STUDENT"));
+                positionRepo.save(new Position("Student Council President", 1, 1, "STUDENT"));
+                positionRepo.save(new Position("Student Council Vice President", 1, 2, "STUDENT"));
                 positionRepo.save(new Position("Sports Captain", 1, 3, "STUDENT"));
                 positionRepo.save(new Position("Cultural & Arts Secretary", 1, 4, "STUDENT"));
-                positionRepo.save(new Position("Class / House Representatives", 2, 5, "STUDENT"));
-                positionRepo.save(new Position("Faculty & Staff Advisory Senate", 1, 6, "OFFICE_ORGANIZATION"));
             }
         } else if ("CORPORATE".equals(preset)) {
-            s.setOrganizationName("Apex Technologies Corp");
+            s.setOrganizationName("Corporate Organization");
             s.setOrganizationType("CORPORATE");
-            s.setElectionTitle("Corporate Board & Employee Advisory Council Election 2026");
-            s.setElectionSubtitle("Electing Board of Directors and Employee Advisory Council members.");
+            s.setElectionTitle("Corporate Board & Council Election");
+            s.setElectionSubtitle("Executive board and employee advisory selection.");
             s.setVoterIdLabel("Employee ID");
             s.setSymbolLabel("Department / Team Logo");
 
             if (populatePositions) {
                 positionRepo.save(new Position("Board of Directors", 3, 1, "OFFICE_ORGANIZATION"));
-                positionRepo.save(new Position("Employee Welfare Council Representative", 1, 2, "OFFICE_ORGANIZATION"));
-                positionRepo.save(new Position("Innovation & Tech Advisory Lead", 1, 3, "OFFICE_ORGANIZATION"));
-                positionRepo.save(new Position("Workplace Safety & Compliance Officer", 1, 4, "OFFICE_ORGANIZATION"));
+                positionRepo.save(new Position("Employee Advisory Representative", 1, 2, "OFFICE_ORGANIZATION"));
+                positionRepo.save(new Position("Innovation & Tech Lead", 1, 3, "OFFICE_ORGANIZATION"));
             }
         } else if ("COMMUNITY_NGO".equals(preset)) {
-            s.setOrganizationName("Greenwood Community Welfare Association");
+            s.setOrganizationName("Community Association");
             s.setOrganizationType("COMMUNITY_NGO");
-            s.setElectionTitle("Executive Committee General Election 2026");
-            s.setElectionSubtitle("Democratically electing Trustees, Executive Committee, and Office Bearers.");
+            s.setElectionTitle("Executive Committee Election");
+            s.setElectionSubtitle("Trustees, executive committee, and office bearer election.");
             s.setVoterIdLabel("Membership Card Number");
-            s.setSymbolLabel("Society Emblem / Chapter Logo");
+            s.setSymbolLabel("Society Emblem / Logo");
 
             if (populatePositions) {
                 positionRepo.save(new Position("President / Chairperson", 1, 1, "OFFICE_ORGANIZATION"));
                 positionRepo.save(new Position("General Secretary", 1, 2, "OFFICE_ORGANIZATION"));
-                positionRepo.save(new Position("Treasurer & Finance Head", 1, 3, "OFFICE_ORGANIZATION"));
-                positionRepo.save(new Position("Executive Committee Members", 3, 4, "ALL"));
-            }
-        } else if ("CORPORATE_INFOSYS".equals(preset) || "INFOSYS".equals(preset)) {
-            s.setOrganizationName("Infosys");
-            s.setOrganizationType("CORPORATE");
-            s.setElectionTitle("Infosys Annual Cultural & Event Leadership Election 2026");
-            s.setElectionSubtitle("Democratic election for Cultural Event Organizer and Employee Welfare Committee across Infosys units.");
-            s.setVoterIdLabel("Infosys Employee ID");
-            s.setSymbolLabel("Unit Emblem / Event Logo");
-
-            if (populatePositions) {
-                Position p1 = new Position("Cultural Event Organizer", 1, 1, "OFFICE_ORGANIZATION", "ALL", "Infosys");
-                Position p2 = new Position("Employee Welfare Council Representative", 1, 2, "OFFICE_ORGANIZATION", "ALL", "Infosys");
-                Position p3 = new Position("Sports & Recreation Coordinator", 1, 3, "OFFICE_ORGANIZATION", "ALL", "Infosys");
-                positionRepo.save(p1);
-                positionRepo.save(p2);
-                positionRepo.save(p3);
-
-                // Seed candidates specifically for Infosys Cultural Event Organizer
-                candidateRepo.save(new Candidate(p1, "Ananya", "Rao", "Screenshot.png", "Fostering vibrant multicultural events, annual tech fests, and arts clubs across Infosys campuses.", "Screenshot.png", "Infosys"));
-                candidateRepo.save(new Candidate(p1, "Rahul", "Deshmukh", "Screenshot.png", "Inclusive inter-unit competitions, celebration galas, and employee engagement fests.", "Screenshot.png", "Infosys"));
-
-                // Seed Infosys employee voters
-                if (!voterRepo.existsByVoterId("INFY_108291")) {
-                    voterRepo.save(new Voter("INFY_108291", passwordEncoder.encode("password"), "Ananya", "Rao", "Screenshot.png", "ananya.rao@infosys.com", "EMPLOYEE", "Cultural Committee", "Infosys"));
-                }
-                if (!voterRepo.existsByVoterId("INFY_108292")) {
-                    voterRepo.save(new Voter("INFY_108292", passwordEncoder.encode("password"), "Rahul", "Deshmukh", "Screenshot.png", "rahul.deshmukh@infosys.com", "EMPLOYEE", "Digital Systems", "Infosys"));
-                }
-                if (!voterRepo.existsByVoterId("INFY_108293")) {
-                    voterRepo.save(new Voter("INFY_108293", passwordEncoder.encode("password"), "Priya", "Nair", "Screenshot.png", "priya.nair@infosys.com", "EMPLOYEE", "Human Resources", "Infosys"));
-                }
+                positionRepo.save(new Position("Treasurer", 1, 3, "OFFICE_ORGANIZATION"));
             }
         } else if ("CIVIC_GOVERNMENT".equals(preset)) {
-            s.setOrganizationName("Metropolitan Electoral Commission");
+            s.setOrganizationName("Electoral Commission");
             s.setOrganizationType("CIVIC_GOVERNMENT");
-            s.setElectionTitle("General Legislative Assembly Election 2026");
-            s.setElectionSubtitle("Constituency legislative representatives and civic leadership selection.");
-            s.setVoterIdLabel("Electoral Photo ID (EPIC / Voter ID)");
-            s.setSymbolLabel("Allotted Party Symbol / Logo");
+            s.setElectionTitle("General Assembly Election");
+            s.setElectionSubtitle("Constituency representative and civic leadership election.");
+            s.setVoterIdLabel("Voter ID (EPIC)");
+            s.setSymbolLabel("Party Symbol / Logo");
 
             if (populatePositions) {
                 positionRepo.save(new Position("Member of Legislative Assembly (MLA)", 1, 1, "ALL"));
                 positionRepo.save(new Position("Member of Parliament (MP)", 1, 2, "ALL"));
-                positionRepo.save(new Position("City Mayor / Ward Councillor", 1, 3, "ALL"));
+                positionRepo.save(new Position("City Mayor / Councillor", 1, 3, "ALL"));
             }
         }
 
@@ -1600,9 +1568,52 @@ public class AdminController {
         return sorted;
     }
 
+    @PostMapping("/system/clean-database")
+    @Transactional
+    public String cleanDatabase(HttpSession session, RedirectAttributes redirectAttrs) {
+        Admin currentAdmin = getLoggedInAdmin(session);
+        if (currentAdmin == null || !currentAdmin.isSuperAdmin()) {
+            redirectAttrs.addFlashAttribute("error", "Access Denied: Only Platform Super Administrators can clean the database.");
+            return "redirect:/admin/login";
+        }
+
+        voteRepo.deleteAll();
+        tamperRepo.deleteAll();
+        candidateRepo.deleteAll();
+        positionRepo.deleteAll();
+        voterRepo.deleteAll();
+        auditRepo.deleteAll();
+        blockchainRepo.deleteAll();
+        blockchainService.initGenesisBlock();
+
+        List<Admin> nonSuperAdmins = adminRepo.findAll().stream()
+                .filter(a -> !a.isSuperAdmin())
+                .toList();
+        adminRepo.deleteAll(nonSuperAdmins);
+
+        ElectionSetting setting = getElectionSetting();
+        setting.setOrganizationName("E-Voting Platform");
+        setting.setOrganizationType("GENERAL");
+        setting.setElectionTitle("Secure Digital Election");
+        setting.setElectionSubtitle("Biometric & Cryptographic Voting Portal");
+        setting.setVoterIdLabel("Voter / Member ID");
+        setting.setSymbolLabel("Emblem / Badge");
+        setting.setStatus("ACTIVE");
+        setting.setStartTime(null);
+        setting.setEndTime(null);
+        setting.setTimeLimitEnabled(false);
+        electionRepo.save(setting);
+
+        session.removeAttribute("superAdminViewOrg");
+        auditRepo.save(new AuditLog("Database Cleaned", "SYSTEM", "SUPER_ADMIN",
+                "All election records cleaned by Super Admin " + currentAdmin.getUsername() + "."));
+        redirectAttrs.addFlashAttribute("success", "Database cleaned successfully. Only Super Administrator access and Genesis Block remain.");
+        return "redirect:/admin/dashboard";
+    }
+
     private ElectionSetting getElectionSetting() {
         return electionRepo.findAll().stream().findFirst().orElseGet(() -> {
-            ElectionSetting s = new ElectionSetting("Apex Multi-Org Leadership Council", "GENERAL", "Executive Leadership Election 2026", "ACTIVE");
+            ElectionSetting s = new ElectionSetting("E-Voting Platform", "GENERAL", "Secure Digital Election", "ACTIVE");
             return electionRepo.save(s);
         });
     }

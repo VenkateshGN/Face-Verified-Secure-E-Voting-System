@@ -51,7 +51,7 @@ public class Voter {
     private String department = "General"; // Field of Study / Branch
 
     @Column(name = "organization", length = 100)
-    private String organization = "CRCE College"; // Company or organization (e.g., Infosys, Wipro, Apex, CRCE)
+    private String organization = "General";
 
     public Voter() {}
 
@@ -65,7 +65,7 @@ public class Voter {
         this.hasVoted = false;
         this.voterCategory = "STUDENT";
         this.department = "General";
-        this.organization = "CRCE College";
+        this.organization = "General";
     }
 
     public Voter(String voterId, String password, String firstname, String lastname, String photo, String email, String voterCategory, String department) {
@@ -78,7 +78,7 @@ public class Voter {
         this.hasVoted = false;
         this.voterCategory = voterCategory != null ? voterCategory : "STUDENT";
         this.department = department != null ? department : "General";
-        this.organization = "CRCE College";
+        this.organization = "General";
     }
 
     public Voter(String voterId, String password, String firstname, String lastname, String photo, String email, String voterCategory, String department, String organization) {
@@ -91,7 +91,7 @@ public class Voter {
         this.hasVoted = false;
         this.voterCategory = voterCategory != null ? voterCategory : "STUDENT";
         this.department = department != null ? department : "General";
-        this.organization = organization != null && !organization.isBlank() ? organization : "CRCE College";
+        this.organization = organization != null && !organization.isBlank() ? organization : "General";
     }
 
     // Dynamic Display Helpers for Voter Electorate Field
@@ -109,8 +109,10 @@ public class Voter {
     }
 
     public String getOrganizationBadgeClass() {
-        if ("Infosys".equalsIgnoreCase(organization)) return "bg-primary text-white";
-        return "bg-secondary text-white";
+        if (organization == null || organization.isBlank() || "General".equalsIgnoreCase(organization) || "ALL".equalsIgnoreCase(organization)) {
+            return "bg-secondary text-white";
+        }
+        return "bg-primary text-white";
     }
 
     public String getVoterCategoryBadgeClass() {

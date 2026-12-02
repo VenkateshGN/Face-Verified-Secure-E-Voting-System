@@ -14,22 +14,22 @@ public class ElectionSetting {
     private Long id;
 
     @Column(name = "organization_name")
-    private String organizationName = "Apex Leadership Council";
+    private String organizationName = "E-Voting Platform";
 
     @Column(name = "organization_type", length = 30)
     private String organizationType = "GENERAL"; // SCHOOL_COLLEGE, CORPORATE, COMMUNITY_NGO, CIVIC_GOVERNMENT, GENERAL
 
     @Column(name = "election_title", nullable = false)
-    private String electionTitle = "Executive Leadership Election 2026";
+    private String electionTitle = "Secure Digital Election";
 
     @Column(name = "election_subtitle", columnDefinition = "TEXT")
-    private String electionSubtitle = "Universal multi-organization biometric voting platform for schools, companies, and organizations.";
+    private String electionSubtitle = "Biometric & Cryptographic Voting Portal";
 
     @Column(name = "voter_id_label", length = 60)
-    private String voterIdLabel = "Voter ID / Member ID / Roll No";
+    private String voterIdLabel = "Voter / Member ID";
 
     @Column(name = "symbol_label", length = 60)
-    private String symbolLabel = "Emblem / House Badge / Logo";
+    private String symbolLabel = "Emblem / Badge";
 
     @Column(nullable = false, length = 20)
     private String status = "ACTIVE"; // ACTIVE, PAUSED, CONCLUDED, DRAFT

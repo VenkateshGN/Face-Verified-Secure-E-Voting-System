@@ -46,19 +46,19 @@ public class DataInitializer implements CommandLineRunner {
         // 1. Election Setting
         String defaultOrgName = tenantConfig.isDedicatedOrgMode()
                 ? tenantConfig.getTenantOrganization()
-                : "Apex Multi-Org Leadership Council";
+                : "E-Voting Platform";
         String defaultOrgType = tenantConfig.isDedicatedOrgMode()
                 ? tenantConfig.getTenantType()
                 : "GENERAL";
         String defaultElectionTitle = tenantConfig.isDedicatedOrgMode()
                 ? tenantConfig.getTenantElectionTitle()
-                : "Annual Leadership Election 2026";
+                : "Secure Digital Election";
 
         if (electionRepo.count() == 0) {
             ElectionSetting setting = new ElectionSetting(defaultOrgName, defaultOrgType, defaultElectionTitle, "ACTIVE");
-            setting.setElectionSubtitle("Universal leader election platform for schools, companies, and organizations.");
-            setting.setVoterIdLabel("Voter / Student / Employee ID");
-            setting.setSymbolLabel("Emblem / House Badge / Logo");
+            setting.setElectionSubtitle("Biometric & Cryptographic Voting Portal");
+            setting.setVoterIdLabel("Voter / Member ID");
+            setting.setSymbolLabel("Emblem / Badge");
             setting.setEmergencyKey("VOTE2026");
             electionRepo.save(setting);
             log.info("Default election settings created for organization: {}", defaultOrgName);
@@ -74,15 +74,15 @@ public class DataInitializer implements CommandLineRunner {
                 changed = true;
             }
             if (s.getElectionSubtitle() == null) {
-                s.setElectionSubtitle("Universal leader election platform for schools, companies, and organizations.");
+                s.setElectionSubtitle("Biometric & Cryptographic Voting Portal");
                 changed = true;
             }
             if (s.getVoterIdLabel() == null) {
-                s.setVoterIdLabel("Voter / Student / Employee ID");
+                s.setVoterIdLabel("Voter / Member ID");
                 changed = true;
             }
             if (s.getSymbolLabel() == null) {
-                s.setSymbolLabel("Emblem / House Badge / Logo");
+                s.setSymbolLabel("Emblem / Badge");
                 changed = true;
             }
             if (changed) {
@@ -126,11 +126,8 @@ public class DataInitializer implements CommandLineRunner {
                     tenantConfig.getTenantOrganization(), tenantConfig.getTenantAdminUsername());
         }
 
-        // Dedicated Infosys Organizer Admin is registered by Super Admin via /admin/organizers
-
-        // Migrate any existing admins
+        // Migrate any existing admins with missing roles
         for (Admin a : adminRepo.findAll()) {
-            boolean updated = false;
             if (a.getRole() == null || a.getRole().isBlank()) {
                 if ("Venkatesh".equalsIgnoreCase(a.getUsername())) {
                     a.setRole("SUPER_ADMIN");
@@ -138,16 +135,15 @@ public class DataInitializer implements CommandLineRunner {
                     a.setOrganizerTitle("System Super Administrator");
                 } else {
                     a.setRole("ORG_ADMIN");
-                    if (a.getOrganization() == null) a.setOrganization("Infosys");
+                    if (a.getOrganization() == null || a.getOrganization().isBlank()) {
+                        a.setOrganization("General");
+                    }
                 }
-                updated = true;
-            }
-            if (updated) {
                 adminRepo.save(a);
             }
         }
 
-        // 3. Positions
+        // 3. Dedicated Pod starter positions (when running per-org container/pod)
         if (tenantConfig.isDedicatedOrgMode()) {
             if (positionRepo.count() == 0) {
                 String org = tenantConfig.getTenantOrganization();
@@ -166,129 +162,7 @@ public class DataInitializer implements CommandLineRunner {
             return;
         }
 
-        Position mla;
-        Position mp;
-        if (positionRepo.count() == 0) {
-            mla = new Position("Student Council President", 1, 1, "STUDENT");
-            mp = new Position("Sports & Cultural Secretary", 1, 2, "STUDENT");
-            Position officePos = new Position("Executive Staff & Office Advisory Council", 1, 3, "OFFICE_ORGANIZATION");
-            positionRepo.save(mla);
-            positionRepo.save(mp);
-            positionRepo.save(officePos);
-            log.info("Default student and office positions created with scoped access.");
-        } else {
-            List<Position> posList = positionRepo.findAllByOrderByPriorityAsc();
-            mla = posList.get(0);
-            mp = posList.size() > 1 ? posList.get(1) : posList.get(0);
-
-            // Migration check: ensure all existing positions have appropriate electorateScope
-            boolean posChanged = false;
-            for (Position p : posList) {
-                if (p.getElectorateScope() == null || p.getElectorateScope().isBlank()) {
-                    String d = p.getDescription() != null ? p.getDescription().toLowerCase() : "";
-                    if (d.contains("student") || d.contains("head") || d.contains("captain") || d.contains("cultural") || d.contains("class") || d.contains("house")) {
-                        p.setElectorateScope("STUDENT");
-                    } else if (d.contains("board") || d.contains("employee") || d.contains("welfare") || d.contains("safety") || d.contains("office") || d.contains("trustee")) {
-                        p.setElectorateScope("OFFICE_ORGANIZATION");
-                    } else {
-                        p.setElectorateScope("ALL");
-                    }
-                    positionRepo.save(p);
-                    posChanged = true;
-                }
-            }
-            if (posChanged) log.info("Migrated existing position scopes.");
-        }
-
-        // 4. Candidates and Voters are enrolled cleanly via Admin portal
-        List<Voter> allVoters = voterRepo.findAll();
-        for (Voter v : allVoters) {
-                boolean updated = false;
-                if (v.getVoterCategory() == null || v.getVoterCategory().isBlank()) {
-                    v.setVoterCategory("STUDENT");
-                    updated = true;
-                }
-                // Students and college voters MUST belong to CRCE College, NOT Infosys!
-                if ("STUDENT".equalsIgnoreCase(v.getVoterCategory()) || 
-                    (v.getVoterId() != null && (v.getVoterId().startsWith("STU_") || v.getVoterId().startsWith("STUDENT_") || v.getVoterId().equals("HrEn9AbXxtpo6jf")))) {
-                    if (!"CRCE College".equalsIgnoreCase(v.getOrganization())) {
-                        v.setOrganization("CRCE College");
-                        updated = true;
-                    }
-                    if (!"STUDENT".equalsIgnoreCase(v.getVoterCategory())) {
-                        v.setVoterCategory("STUDENT");
-                        updated = true;
-                    }
-                }
-                // Only actual Infosys employee voters belong to Infosys!
-                if (v.getVoterId() != null && v.getVoterId().startsWith("INFY_")) {
-                    if (!"Infosys".equalsIgnoreCase(v.getOrganization())) {
-                        v.setOrganization("Infosys");
-                        updated = true;
-                    }
-                    if (!"EMPLOYEE".equalsIgnoreCase(v.getVoterCategory())) {
-                        v.setVoterCategory("EMPLOYEE");
-                        updated = true;
-                    }
-                }
-                if (v.getOrganization() == null || v.getOrganization().isBlank()) {
-                    if ("OFFICE_STAFF".equalsIgnoreCase(v.getVoterCategory()) || "EMPLOYEE".equalsIgnoreCase(v.getVoterCategory())) {
-                        v.setOrganization("Infosys");
-                    } else {
-                        v.setOrganization("CRCE College");
-                    }
-                    updated = true;
-                }
-                if (updated) {
-                    voterRepo.save(v);
-                }
-            }
-
-        // 6. Ensure Cultural Event Organizer position exists for Infosys
-        boolean hasCulturalOrg = positionRepo.findAll().stream()
-                .anyMatch(p -> p.getDescription() != null && p.getDescription().toLowerCase().contains("cultural event organizer"));
-        if (!hasCulturalOrg) {
-            Position culturalPos = new Position("Cultural Event Organizer", 1, 10, "OFFICE_ORGANIZATION", "ALL", "Infosys");
-            positionRepo.save(culturalPos);
-
-        }
-
-        // 8. Migrate and partition seed positions strictly by target organization
-        for (Position p : positionRepo.findAll()) {
-            String d = p.getDescription() != null ? p.getDescription().toLowerCase() : "";
-            // Protect custom user-created positions (id > 9 or non-default positions)
-            if (p.getId() != null && p.getId() > 9) {
-                if ((d.contains("inovation") || d.contains("invation") || d.contains("innovation"))
-                        && (p.getTargetOrganization() == null || p.getTargetOrganization().isBlank() || "CRCE College".equalsIgnoreCase(p.getTargetOrganization()))) {
-                    p.setTargetOrganization("Invation Hub");
-                    p.setElectorateScope("OFFICE_ORGANIZATION");
-                    positionRepo.save(p);
-                }
-                continue; // Never overwrite custom user positions
-            }
-            if (d.contains("cultural event organizer") || d.contains("employee welfare") || d.contains("sports coordinator") || d.contains("infosys")) {
-                p.setTargetOrganization("Infosys");
-                p.setElectorateScope("OFFICE_ORGANIZATION");
-            } else if (d.contains("student") || d.contains("president") || d.contains("captain") || d.contains("kho kho") || d.contains("secretary") || d.contains("representative") || d.contains("crce")) {
-                p.setTargetOrganization("CRCE College");
-                p.setElectorateScope("STUDENT");
-            } else if (d.contains("mla") || d.contains("mp")) {
-                p.setTargetOrganization("General Public");
-                p.setElectorateScope("ALL");
-            } else if (p.getTargetOrganization() == null || p.getTargetOrganization().isBlank() || "ALL".equalsIgnoreCase(p.getTargetOrganization())) {
-                p.setTargetOrganization("CRCE College");
-            }
-            positionRepo.save(p);
-        }
-
-        // 9. Harmonize candidate organizations with their position target organization
-        for (Candidate c : candidateRepo.findAll()) {
-            if (c.getPosition() != null && c.getPosition().getTargetOrganization() != null && !c.getPosition().getTargetOrganization().isBlank()) {
-                c.setOrganization(c.getPosition().getTargetOrganization());
-                candidateRepo.save(c);
-            }
-        }
-
+        // 4. Multi-org mode starts clean: positions, candidates, and voters are managed via Admin portal or AI Copilot.
         log.info("System initialization complete.");
     }
 }

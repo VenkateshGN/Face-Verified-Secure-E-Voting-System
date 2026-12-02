@@ -1,28 +1,36 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragments/layout :: header('Face Verification - Stage 2')}"></head>
-<body class="d-flex flex-column justify-content-between">
+<body class="d-flex flex-column justify-content-between min-vh-100">
     <div th:replace="~{fragments/layout :: voterNavbar}"></div>
 
     <main class="container my-auto py-4">
         <div class="row justify-content-center">
             <div class="col-lg-8 col-xl-7">
-                <div class="glass-card p-4 p-md-5">
+                <div class="glass-card p-4 p-md-5 no-tilt">
                     
-                    <!-- Header & Step Indicator -->
-                    <div class="d-flex align-items-center justify-content-between border-bottom pb-3 mb-4">
+                    <!-- Stepper -->
+                    <div class="voter-stepper mb-4">
+                        <span class="step-pill is-done"><i class="fa-solid fa-check"></i> 1. Sign In</span>
+                        <span class="step-pill is-active"><i class="fa-solid fa-camera"></i> 2. Face ID</span>
+                        <span class="step-pill"><i class="fa-solid fa-shield-halved"></i> 3. OTP</span>
+                        <span class="step-pill"><i class="fa-solid fa-check-to-slot"></i> 4. Ballot</span>
+                    </div>
+
+                    <!-- Header -->
+                    <div class="d-flex flex-wrap align-items-center justify-content-between border-bottom pb-3 mb-4 gap-2">
                         <div class="d-flex align-items-center gap-3">
-                            <div class="bg-success text-white rounded-circle p-2 px-3 fw-bold">2</div>
+                            <div class="icon-3d">
+                                <i class="fa-solid fa-face-viewfinder fs-4"></i>
+                            </div>
                             <div>
-                                <h4 class="fw-bold mb-0 text-success">Biometric Face Verification</h4>
-                                <small class="text-muted">Stage 2 of 3: AI Facial Matching & Anti-Spoofing</small>
+                                <h4 class="fw-bold mb-0 text-gradient">Biometric Face Verification</h4>
+                                <small class="text-muted">Live facial matching &amp; liveness check</small>
                             </div>
                         </div>
-                        <div class="text-end">
-                            <span class="badge bg-success bg-opacity-25 text-success rounded-pill px-3 py-2">
-                                <i class="fa-solid fa-user me-1"></i> <span th:text="${voter.fullName}">Voter</span>
-                            </span>
-                        </div>
+                        <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 rounded-pill px-3 py-2">
+                            <i class="fa-solid fa-user me-1"></i> <span th:text="${voter.fullName}">Voter</span>
+                        </span>
                     </div>
 
                     <!-- Alerts -->
@@ -31,47 +39,45 @@
                         <button type="button" class="btn-close btn-close-sm" data-bs-dismiss="alert" aria-label="Close"></button>
                     </div>
 
-                    <!-- Liveness Anti-Spoofing Challenge Card -->
-                    <div class="alert alert-info border-info border-opacity-25 bg-info bg-opacity-10 rounded-3 mb-4 d-flex align-items-center justify-content-between">
+                    <!-- Liveness Challenge Bar -->
+                    <div class="alert alert-info border-info border-opacity-25 bg-info bg-opacity-10 rounded-4 mb-4 d-flex align-items-center justify-content-between">
                         <div class="d-flex align-items-center gap-2">
                             <i class="fa-solid fa-shield-virus fs-4 text-info"></i>
                             <div>
-                                <strong class="text-dark d-block">Liveness Anti-Spoofing Prompt:</strong>
-                                <span class="text-secondary" th:text="${livenessInstruction}">Please look directly at the webcam</span>
+                                <strong class="text-dark small d-block">Liveness Prompt</strong>
+                                <span class="text-secondary small" th:text="${livenessInstruction}">Look directly at the camera</span>
                             </div>
                         </div>
-                        <span class="badge bg-white text-info border border-info rounded-pill px-2 py-1 small">Live Sensor</span>
+                        <span class="badge bg-white text-info border border-info rounded-pill px-3 py-1 small">Live</span>
                     </div>
 
-                    <!-- Video & Canvas Section -->
+                    <!-- Video & Reference Grid -->
                     <div class="row g-3 mb-4">
-                        <!-- Live Camera Stream -->
                         <div class="col-md-7">
-                            <div class="position-relative rounded-4 overflow-hidden border border-success border-opacity-25 shadow-sm bg-dark" style="aspect-ratio: 4/3;">
+                            <div class="position-relative rounded-4 overflow-hidden border border-success border-opacity-25 shadow bg-dark" style="aspect-ratio: 4/3;">
                                 <video id="webcamVideo" autoplay playsinline class="w-100 h-100 object-fit-cover"></video>
-                                <div class="position-absolute top-50 start-50 translate-middle pointer-events-none" style="width: 220px; height: 260px; border: 2px dashed rgba(16, 185, 129, 0.7); border-radius: 50%;"></div>
+                                <div class="position-absolute top-50 start-50 translate-middle pointer-events-none" style="width: 210px; height: 250px; border: 2px dashed rgba(16, 185, 129, 0.8); border-radius: 50%;"></div>
                                 <div class="position-absolute bottom-0 start-0 w-100 p-2 text-center text-white bg-dark bg-opacity-50 small">
-                                    <i class="fa-solid fa-circle text-danger me-1 blink"></i> Align your face within the oval
+                                    <i class="fa-solid fa-circle text-danger me-1"></i> Center your face in the frame
                                 </div>
                             </div>
                         </div>
 
-                        <!-- Registered Reference & Captured Snapshot -->
                         <div class="col-md-5 d-flex flex-column gap-3">
-                            <div class="card p-2 border-0 rounded-4 bg-light text-center">
-                                <small class="text-muted fw-bold mb-1">Registered ID Photo</small>
-                                <div class="mx-auto rounded-3 overflow-hidden border" style="width: 100px; height: 100px;">
+                            <div class="p-3 border rounded-4 bg-white bg-opacity-75 text-center shadow-sm">
+                                <small class="text-muted fw-bold d-block mb-2">Registered Photo</small>
+                                <div class="mx-auto rounded-3 overflow-hidden border" style="width: 96px; height: 96px;">
                                     <img th:src="@{'/images/' + ${voter.photo}}" onerror="this.onerror=null;this.src='/static/images/avatar-placeholder.svg'" class="w-100 h-100 object-fit-cover" alt="Registered Photo">
                                 </div>
-                                <small class="text-success mt-1" th:text="${voter.voterId}">VOTER_ID</small>
+                                <small class="text-success d-block mt-2 font-monospace" th:text="${voter.voterId}">ID</small>
                             </div>
 
-                            <div class="card p-2 border-0 rounded-4 bg-light text-center flex-grow-1 d-flex flex-column justify-content-center">
-                                <small class="text-muted fw-bold mb-1">Live Captured Snapshot</small>
+                            <div class="p-3 border rounded-4 bg-white bg-opacity-75 text-center flex-grow-1 d-flex flex-column justify-content-center shadow-sm">
+                                <small class="text-muted fw-bold d-block mb-2">Captured Snapshot</small>
                                 <canvas id="snapshotCanvas" class="d-none"></canvas>
-                                <div id="previewContainer" class="mx-auto rounded-3 overflow-hidden border d-flex align-items-center justify-content-center bg-white" style="width: 120px; height: 120px;">
+                                <div id="previewContainer" class="mx-auto rounded-3 overflow-hidden border d-flex align-items-center justify-content-center bg-light" style="width: 112px; height: 112px;">
                                     <img id="capturedPreview" class="w-100 h-100 object-fit-cover d-none" alt="Snapshot Preview">
-                                    <span id="noSnapshotText" class="text-muted small px-2">Click Capture to snapshot</span>
+                                    <span id="noSnapshotText" class="text-muted small px-2">No capture yet</span>
                                 </div>
                             </div>
                         </div>
@@ -86,15 +92,14 @@
                         <form id="faceForm" th:action="@{/verify-face}" method="POST" class="d-inline">
                             <input type="hidden" name="image" id="imageInput">
                             <button type="submit" id="btnVerify" class="btn btn-emerald px-4 rounded-pill" disabled>
-                                <i class="fa-solid fa-check-double me-1"></i> Match & Verify Face
+                                <i class="fa-solid fa-check-double me-1"></i> Verify &amp; Continue
                             </button>
                         </form>
 
                         <button type="button" class="btn btn-link text-muted small text-decoration-none" data-bs-toggle="modal" data-bs-target="#emergencyModal">
-                            <i class="fa-solid fa-key me-1"></i> Emergency Bypass Key
+                            <i class="fa-solid fa-key me-1"></i> Bypass Key
                         </button>
                     </div>
-
                 </div>
             </div>
         </div>
@@ -103,20 +108,17 @@
     <!-- Emergency Key Modal -->
     <div class="modal fade" id="emergencyModal" tabindex="-1">
         <div class="modal-dialog modal-dialog-centered">
-            <div class="modal-content rounded-4 border-0 shadow">
+            <div class="modal-content">
                 <div class="modal-header border-0 pb-0">
-                    <h5 class="modal-title fw-bold text-success"><i class="fa-solid fa-key me-2"></i> Emergency Verification Key</h5>
+                    <h5 class="modal-title fw-bold text-success"><i class="fa-solid fa-key me-2"></i> Verification Bypass Key</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                 </div>
                 <form th:action="@{/verify-face}" method="POST">
                     <div class="modal-body">
-                        <p class="text-muted small">If your webcam is inaccessible, enter the system emergency passkey to continue.</p>
-                        <div class="mb-3">
-                            <label class="form-label small fw-bold">Emergency Key</label>
-                            <input type="text" name="emergencyKey" class="form-control text-center fs-5 fw-bold" placeholder="e.g. VOTE2026" required>
-                        </div>
-                        <div class="alert alert-light border small text-muted">
-                            <i class="fa-solid fa-info-circle me-1 text-info"></i> Default emergency passkey: <code>VOTE2026</code>
+                        <p class="text-muted small">If your camera is unavailable, enter the authorized election bypass key.</p>
+                        <div class="mb-2">
+                            <label class="form-label small fw-bold">Bypass Passkey</label>
+                            <input type="text" name="emergencyKey" class="form-control text-center fs-5 fw-bold font-monospace" placeholder="Enter passkey" required>
                         </div>
                     </div>
                     <div class="modal-footer border-0 pt-0">
@@ -128,7 +130,7 @@
         </div>
     </div>
 
-    <div th:replace="~{fragments/layout :: scripts}"></div>
+    <div th:replace="~{fragments/layout :: footer}"></div>
 
     <script>
         const video = document.getElementById('webcamVideo');
@@ -139,29 +141,23 @@
         const btnVerify = document.getElementById('btnVerify');
         const imageInput = document.getElementById('imageInput');
 
-        // Initialize Webcam Stream
         if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
             navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 480, facingMode: 'user' } })
-                .then(stream => {
-                    video.srcObject = stream;
-                })
-                .catch(err => {
-                    console.warn("Webcam access error:", err);
+                .then(stream => { video.srcObject = stream; })
+                .catch(() => {
                     Swal.fire({
                         icon: 'warning',
                         title: 'Camera Access Needed',
-                        text: 'Could not access webcam automatically. You may use the Emergency Bypass Key or allow browser camera permissions.',
+                        text: 'Allow camera access or use the authorized Bypass Key.',
                         confirmButtonColor: '#10b981'
                     });
                 });
         }
 
-        // Capture snapshot
         btnCapture.addEventListener('click', () => {
             canvas.width = video.videoWidth || 640;
             canvas.height = video.videoHeight || 480;
-            const ctx = canvas.getContext('2d');
-            ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+            canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
 
             const dataUrl = canvas.toDataURL('image/png');
             preview.src = dataUrl;
@@ -169,9 +165,7 @@
             noSnapshotText.classList.add('d-none');
             imageInput.value = dataUrl;
             btnVerify.removeAttribute('disabled');
-
-            // Feedback
-            btnCapture.innerHTML = '<i class="fa-solid fa-arrows-rotate me-1"></i> Retake Snapshot';
+            btnCapture.innerHTML = '<i class="fa-solid fa-arrows-rotate me-1"></i> Retake';
         });
     </script>
 </body>

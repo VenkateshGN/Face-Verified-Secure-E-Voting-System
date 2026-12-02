@@ -51,7 +51,7 @@ public class ElectionScheduleService {
 
         // Fallback to Global Election Setting
         ElectionSetting setting = electionRepo.findAll().stream().findFirst().orElseGet(() -> {
-            ElectionSetting s = new ElectionSetting("Apex Leadership Council", "GENERAL", "Executive Leadership Election 2026", "ACTIVE");
+            ElectionSetting s = new ElectionSetting("E-Voting Platform", "GENERAL", "Secure Digital Election", "ACTIVE");
             return electionRepo.save(s);
         });
 

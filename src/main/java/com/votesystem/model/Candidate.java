@@ -41,7 +41,11 @@ public class Candidate {
         this.photo = photo;
         this.platform = platform;
         this.symbol = symbol;
-        this.organization = "Infosys";
+        if (position != null && position.getTargetOrganization() != null && !position.getTargetOrganization().isBlank() && !"ALL".equalsIgnoreCase(position.getTargetOrganization())) {
+            this.organization = position.getTargetOrganization().trim();
+        } else {
+            this.organization = "General";
+        }
     }
 
     public Candidate(Position position, String firstname, String lastname, String photo, String platform, String symbol, String organization) {
@@ -51,7 +55,13 @@ public class Candidate {
         this.photo = photo;
         this.platform = platform;
         this.symbol = symbol;
-        this.organization = organization != null && !organization.isBlank() ? organization : "Infosys";
+        if (organization != null && !organization.isBlank()) {
+            this.organization = organization.trim();
+        } else if (position != null && position.getTargetOrganization() != null && !position.getTargetOrganization().isBlank() && !"ALL".equalsIgnoreCase(position.getTargetOrganization())) {
+            this.organization = position.getTargetOrganization().trim();
+        } else {
+            this.organization = "General";
+        }
     }
 
     // Getters and Setters
@@ -118,7 +128,7 @@ public class Candidate {
         if (position != null && position.getTargetOrganization() != null && !position.getTargetOrganization().isBlank() && !"ALL".equalsIgnoreCase(position.getTargetOrganization())) {
             return position.getTargetOrganization();
         }
-        return "Infosys";
+        return "General";
     }
 
     public void setOrganization(String organization) {
@@ -126,8 +136,9 @@ public class Candidate {
     }
 
     public String getOrganizationBadgeClass() {
-        if ("Infosys".equalsIgnoreCase(organization)) return "bg-primary text-white";
-        return "bg-secondary text-white";
+        String org = getOrganization();
+        if ("General".equalsIgnoreCase(org) || "ALL".equalsIgnoreCase(org)) return "bg-secondary text-white";
+        return "bg-primary text-white";
     }
 
     public String getFullName() {

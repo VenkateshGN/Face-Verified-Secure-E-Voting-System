@@ -73,6 +73,9 @@ class VoteSystemApplicationTests {
     @Autowired
     private com.votesystem.config.TenantConfig tenantConfig;
 
+    @Autowired
+    private org.springframework.web.context.WebApplicationContext wac;
+
     @Test
     void contextLoads() {
         assertNotNull(cryptoService);
@@ -677,6 +680,74 @@ class VoteSystemApplicationTests {
         } finally {
             org.springframework.test.util.ReflectionTestUtils.setField(tenantConfig, "tenantOrganization", originalOrg);
             voterRepo.delete(infosysVoter);
+        }
+    }
+
+    @Test
+    void testSuperAdminCleanDatabaseResetsRecordsAndPreservesSuperAdmin() {
+        Admin superAdmin = adminRepo.findByUsername("Venkatesh").orElseThrow();
+        Position tempPos = positionRepo.save(new Position("Temp Clean Pos", 1, 1, "ALL", "ALL", "TempOrg"));
+        Voter tempVoter = voterRepo.save(new Voter("CLEAN_" + System.currentTimeMillis(), "pwd", "Test", "User", "p.png", "clean@test.com", "EMPLOYEE", "Dept", "TempOrg"));
+        assertTrue(positionRepo.count() >= 1);
+        assertTrue(voterRepo.count() >= 1);
+
+        org.springframework.mock.web.MockHttpSession session = new org.springframework.mock.web.MockHttpSession();
+        session.setAttribute("adminId", superAdmin.getId());
+        session.setAttribute("adminRole", "SUPER_ADMIN");
+        session.setAttribute("adminOrg", "ALL");
+
+        org.springframework.web.servlet.mvc.support.RedirectAttributesModelMap redirectAttrs =
+                new org.springframework.web.servlet.mvc.support.RedirectAttributesModelMap();
+
+        String view = adminController.cleanDatabase(session, redirectAttrs);
+        assertEquals("redirect:/admin/dashboard", view);
+        assertEquals(0, positionRepo.count(), "Positions should be cleared after cleanDatabase");
+        assertEquals(0, candidateRepo.count(), "Candidates should be cleared after cleanDatabase");
+        assertEquals(0, voterRepo.count(), "Voters should be cleared after cleanDatabase");
+        assertEquals(0, voteRepo.count(), "Votes should be cleared after cleanDatabase");
+        assertTrue(adminRepo.findByUsername("Venkatesh").isPresent(), "Super admin must be preserved");
+        assertTrue(blockchainService.validateBlockchain().isValid(), "Genesis block should remain valid");
+        com.votesystem.model.ElectionSetting setting = electionRepo.findAll().get(0);
+        assertEquals("E-Voting Platform", setting.getOrganizationName());
+        assertEquals("Secure Digital Election", setting.getElectionTitle());
+    }
+
+    @Test
+    void testAllModernUiTemplatesRenderCleanly() throws Exception {
+        org.springframework.test.web.servlet.MockMvc mockMvc =
+                org.springframework.test.web.servlet.setup.MockMvcBuilders.webAppContextSetup(wac).build();
+
+        String[] publicRoutes = {"/login", "/admin/login", "/admin/register-organizer", "/verify-votes", "/verify-receipt"};
+        for (String route : publicRoutes) {
+            org.springframework.test.web.servlet.MvcResult res = mockMvc.perform(
+                    org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get(route))
+                    .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.status().isOk())
+                    .andReturn();
+            String html = res.getResponse().getContentAsString();
+            assertTrue(html.contains("ui-3d.css"), "Missing ui-3d.css on " + route);
+            assertTrue(html.contains("ui.js"), "Missing ui.js on " + route);
+        }
+
+        Admin superAdmin = adminRepo.findByUsername("Venkatesh").orElseThrow();
+        org.springframework.mock.web.MockHttpSession adminSession = new org.springframework.mock.web.MockHttpSession();
+        adminSession.setAttribute("adminId", superAdmin.getId());
+        adminSession.setAttribute("adminName", superAdmin.getFullName());
+        adminSession.setAttribute("adminRole", "SUPER_ADMIN");
+        adminSession.setAttribute("adminOrg", "ALL");
+
+        String[] adminRoutes = {
+                "/admin/dashboard", "/admin/positions", "/admin/candidates",
+                "/admin/voters", "/admin/votes", "/admin/blockchain",
+                "/admin/audit", "/admin/organizers", "/admin/ai-assistant", "/admin/profile"
+        };
+        for (String route : adminRoutes) {
+            org.springframework.test.web.servlet.MvcResult res = mockMvc.perform(
+                    org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get(route).session(adminSession))
+                    .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.status().isOk())
+                    .andReturn();
+            String html = res.getResponse().getContentAsString();
+            assertTrue(html.contains("ui-3d.css"), "Missing ui-3d.css on " + route);
+            assertTrue(html.contains("ui.js"), "Missing ui.js on " + route);
         }
     }
 }

@@ -1,23 +1,51 @@
 /* =====================================================================
-   Aurora 3D Theme — layered on top of the base emerald theme.
-   Loaded after the layout <style> block so it wins the cascade.
+   Neo-Spatial 3D Interactive Theme
+   Modern glassmorphism, true CSS 3D depth layers, pointer parallax,
+   tactile controls, and responsive micro-interactions.
    ===================================================================== */
 
 :root {
     --ui-accent: #10b981;
+    --ui-accent-dark: #059669;
     --ui-accent-2: #06b6d4;
     --ui-accent-3: #6366f1;
-    --ui-ink: #064e3b;
-    --ui-ring: rgba(16, 185, 129, 0.30);
-    --ui-shadow-soft: 0 10px 30px rgba(6, 78, 59, 0.08);
-    --ui-shadow-lift: 0 24px 60px rgba(6, 78, 59, 0.16);
+    --ui-ink: #0f172a;
+    --ui-ink-muted: #475569;
+    --ui-ring: rgba(16, 185, 129, 0.36);
+    --ui-glass-bg: linear-gradient(155deg, rgba(255, 255, 255, 0.92), rgba(255, 255, 255, 0.72));
+    --ui-glass-border: rgba(255, 255, 255, 0.85);
+    --ui-shadow-soft:
+        0 10px 30px -8px rgba(15, 23, 42, 0.08),
+        0 2px 8px rgba(16, 185, 129, 0.06),
+        inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    --ui-shadow-lift:
+        0 26px 55px -12px rgba(6, 78, 59, 0.18),
+        0 10px 22px -6px rgba(16, 185, 129, 0.14),
+        inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    --px: 0;
+    --py: 0;
 }
 
-/* ---------- Animated aurora backdrop ---------- */
+/* ---------- Spatial 3D Background Canvas ---------- */
 body {
     position: relative;
+    overflow-x: hidden;
+    font-family: 'Plus Jakarta Sans', 'Outfit', sans-serif !important;
+    color: var(--ui-ink);
+    background: #f3faf7 !important;
+    min-height: 100vh;
 }
 
+h1, h2, h3, h4, h5, h6, .navbar-brand {
+    font-family: 'Outfit', 'Plus Jakarta Sans', sans-serif !important;
+    letter-spacing: -0.02em;
+}
+
+code, pre, .font-monospace {
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace !important;
+}
+
+/* Parallax Aurora Orbs */
 body::before {
     content: "";
     position: fixed;
@@ -25,21 +53,22 @@ body::before {
     z-index: -2;
     pointer-events: none;
     background:
-        radial-gradient(38vmax 38vmax at 18% 22%, rgba(16, 185, 129, 0.26), transparent 60%),
-        radial-gradient(34vmax 34vmax at 82% 12%, rgba(99, 102, 241, 0.20), transparent 62%),
-        radial-gradient(40vmax 40vmax at 70% 85%, rgba(6, 182, 212, 0.18), transparent 60%),
-        radial-gradient(30vmax 30vmax at 25% 80%, rgba(52, 211, 153, 0.16), transparent 65%);
-    filter: blur(26px) saturate(115%);
-    animation: ui-aurora 26s ease-in-out infinite alternate;
+        radial-gradient(36vmax 36vmax at 16% 20%, rgba(16, 185, 129, 0.24), transparent 62%),
+        radial-gradient(32vmax 32vmax at 84% 14%, rgba(99, 102, 241, 0.18), transparent 62%),
+        radial-gradient(38vmax 38vmax at 74% 84%, rgba(6, 182, 212, 0.18), transparent 60%),
+        radial-gradient(28vmax 28vmax at 22% 82%, rgba(52, 211, 153, 0.16), transparent 65%);
+    filter: blur(28px) saturate(120%);
+    transform: translate3d(calc(var(--px) * -18px), calc(var(--py) * -14px), 0);
+    transition: transform 0.25s ease-out;
+    animation: ui-aurora 28s ease-in-out infinite alternate;
 }
 
 @keyframes ui-aurora {
-    0%   { transform: translate3d(-2%, -1%, 0) rotate(0deg) scale(1); }
-    50%  { transform: translate3d(2%, 2%, 0) rotate(2deg) scale(1.06); }
-    100% { transform: translate3d(-1%, 1%, 0) rotate(-2deg) scale(1.02); }
+    0%   { filter: blur(28px) saturate(118%) hue-rotate(0deg); }
+    100% { filter: blur(32px) saturate(126%) hue-rotate(8deg); }
 }
 
-/* faint engineering grid that fades out downward */
+/* 3D Perspective Grid Floor */
 body::after {
     content: "";
     position: fixed;
@@ -47,25 +76,29 @@ body::after {
     z-index: -1;
     pointer-events: none;
     background-image:
-        linear-gradient(rgba(6, 78, 59, 0.035) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(6, 78, 59, 0.035) 1px, transparent 1px);
-    background-size: 44px 44px;
-    -webkit-mask-image: radial-gradient(ellipse at 50% 0%, #000 30%, transparent 75%);
-    mask-image: radial-gradient(ellipse at 50% 0%, #000 30%, transparent 75%);
+        linear-gradient(rgba(16, 185, 129, 0.055) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(16, 185, 129, 0.055) 1px, transparent 1px);
+    background-size: 46px 46px;
+    transform: perspective(900px) rotateX(22deg) translateY(-4%) scale(1.12);
+    transform-origin: 50% 0%;
+    -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 10%, #000 15%, transparent 78%);
+    mask-image: radial-gradient(ellipse 80% 70% at 50% 10%, #000 15%, transparent 78%);
 }
 
-/* ---------- Glass cards with 3D tilt + glare ---------- */
+/* ---------- 3D Floating Glass Surfaces ---------- */
 .glass-card {
     position: relative;
-    background: linear-gradient(150deg, rgba(255, 255, 255, 0.90), rgba(255, 255, 255, 0.66));
-    border: 1px solid rgba(255, 255, 255, 0.70);
-    box-shadow: var(--ui-shadow-soft);
-    backdrop-filter: blur(18px) saturate(140%);
-    -webkit-backdrop-filter: blur(18px) saturate(140%);
+    background: var(--ui-glass-bg) !important;
+    border: 1px solid var(--ui-glass-border) !important;
+    border-radius: 22px !important;
+    box-shadow: var(--ui-shadow-soft) !important;
+    backdrop-filter: blur(20px) saturate(150%);
+    -webkit-backdrop-filter: blur(20px) saturate(150%);
     transform-style: preserve-3d;
-    transition: transform 0.32s cubic-bezier(0.2, 0.8, 0.2, 1),
-                box-shadow 0.35s ease,
-                border-color 0.3s ease;
+    transition:
+        transform 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 0.34s ease,
+        border-color 0.28s ease;
     will-change: transform;
 }
 
@@ -75,36 +108,149 @@ body::after {
     inset: 0;
     border-radius: inherit;
     pointer-events: none;
-    background: radial-gradient(440px circle at var(--mx, 50%) var(--my, 0%),
-                rgba(255, 255, 255, 0.5), transparent 40%);
+    background: radial-gradient(460px circle at var(--mx, 50%) var(--my, 0%),
+        rgba(255, 255, 255, 0.58), transparent 42%);
     opacity: 0;
-    transition: opacity 0.35s ease;
+    transition: opacity 0.3s ease;
 }
 
 .glass-card.ui-tilting::after {
-    opacity: 0.95;
+    opacity: 1;
 }
 
 .glass-card.ui-tilting {
-    box-shadow: var(--ui-shadow-lift);
-    border-color: var(--ui-ring);
+    box-shadow: var(--ui-shadow-lift) !important;
+    border-color: var(--ui-ring) !important;
+}
+
+/* Z-Depth Layers inside 3D cards */
+.depth-1 {
+    transform: translateZ(14px);
+    transform-style: preserve-3d;
+}
+
+.depth-2 {
+    transform: translateZ(26px);
+    transform-style: preserve-3d;
+}
+
+.icon-3d {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 52px;
+    height: 52px;
+    border-radius: 16px;
+    background: linear-gradient(145deg, #10b981, #059669);
+    color: #fff;
+    box-shadow:
+        0 10px 22px -6px rgba(16, 185, 129, 0.48),
+        inset 0 1px 1px rgba(255, 255, 255, 0.5),
+        inset 0 -2px 4px rgba(0, 0, 0, 0.14);
+    transform: translateZ(20px);
+    transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease;
+}
+
+.icon-3d.icon-3d-indigo {
+    background: linear-gradient(145deg, #6366f1, #4f46e5);
+    box-shadow: 0 10px 22px -6px rgba(99, 102, 241, 0.45), inset 0 1px 1px rgba(255, 255, 255, 0.45);
+}
+
+.icon-3d.icon-3d-cyan {
+    background: linear-gradient(145deg, #06b6d4, #0891b2);
+    box-shadow: 0 10px 22px -6px rgba(6, 182, 212, 0.45), inset 0 1px 1px rgba(255, 255, 255, 0.45);
+}
+
+.icon-3d.icon-3d-amber {
+    background: linear-gradient(145deg, #f59e0b, #d97706);
+    box-shadow: 0 10px 22px -6px rgba(245, 158, 11, 0.45), inset 0 1px 1px rgba(255, 255, 255, 0.45);
+}
+
+.icon-3d.icon-3d-slate {
+    background: linear-gradient(145deg, #1e293b, #0f172a);
+    box-shadow: 0 10px 22px -6px rgba(15, 23, 42, 0.42), inset 0 1px 1px rgba(255, 255, 255, 0.28);
+}
+
+.icon-3d.icon-3d-rose {
+    background: linear-gradient(145deg, #ef4444, #dc2626);
+    box-shadow: 0 10px 22px -6px rgba(239, 68, 68, 0.42), inset 0 1px 1px rgba(255, 255, 255, 0.45);
+}
+
+.glass-card:hover .icon-3d,
+.kpi-3d:hover .icon-3d {
+    transform: translateZ(28px) scale(1.06) rotate(-2deg);
+}
+
+/* ---------- Interactive 3D Hero Emblem (Login / Audit / Receipt) ---------- */
+.hero-3d-stage {
+    perspective: 900px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 1rem;
+}
+
+.hero-3d-orb {
+    position: relative;
+    width: 78px;
+    height: 78px;
+    border-radius: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(145deg, #10b981 0%, #059669 55%, #0891b2 100%);
+    color: #fff;
+    font-size: 2rem;
+    transform-style: preserve-3d;
+    transform: rotateX(calc(var(--py) * -14deg)) rotateY(calc(var(--px) * 14deg));
+    transition: transform 0.18s ease-out, box-shadow 0.3s ease;
+    box-shadow:
+        0 20px 36px -10px rgba(16, 185, 129, 0.5),
+        0 0 0 1px rgba(255, 255, 255, 0.45) inset,
+        0 -4px 10px rgba(0, 0, 0, 0.15) inset;
+}
+
+.hero-3d-orb.hero-3d-dark {
+    background: linear-gradient(145deg, #1e293b 0%, #0f172a 60%, #334155 100%);
+    box-shadow:
+        0 20px 36px -10px rgba(15, 23, 42, 0.45),
+        0 0 0 1px rgba(255, 255, 255, 0.25) inset;
+}
+
+.hero-3d-orb i {
+    transform: translateZ(22px);
+    filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.25));
+}
+
+.hero-3d-ring {
+    position: absolute;
+    inset: -9px;
+    border-radius: 30px;
+    border: 1.5px solid rgba(16, 185, 129, 0.32);
+    transform: translateZ(-10px);
+    pointer-events: none;
+    animation: hero-pulse 3.6s ease-in-out infinite;
+}
+
+@keyframes hero-pulse {
+    0%, 100% { transform: translateZ(-10px) scale(1); opacity: 0.7; }
+    50%      { transform: translateZ(-10px) scale(1.07); opacity: 0.25; }
 }
 
 /* ---------- Navbar ---------- */
 .navbar-custom {
-    background: rgba(255, 255, 255, 0.72);
-    border-bottom: 1px solid rgba(16, 185, 129, 0.16);
-    backdrop-filter: blur(16px) saturate(160%);
-    -webkit-backdrop-filter: blur(16px) saturate(160%);
+    background: rgba(255, 255, 255, 0.78) !important;
+    border-bottom: 1px solid rgba(16, 185, 129, 0.14) !important;
+    backdrop-filter: blur(20px) saturate(170%);
+    -webkit-backdrop-filter: blur(20px) saturate(170%);
     transition: box-shadow 0.3s ease, background 0.3s ease;
 }
 
 .navbar-custom.ui-scrolled {
-    background: rgba(255, 255, 255, 0.92);
-    box-shadow: 0 10px 30px rgba(6, 78, 59, 0.10);
+    background: rgba(255, 255, 255, 0.94) !important;
+    box-shadow: 0 12px 32px -8px rgba(15, 23, 42, 0.10);
 }
 
-/* let the admin bar wrap instead of overflowing on narrow desktops */
 .navbar-custom .navbar-collapse {
     flex-wrap: wrap;
 }
@@ -112,25 +258,28 @@ body::after {
 .navbar-custom .navbar-nav {
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.15rem;
+    gap: 0.2rem;
 }
 
 .navbar-custom .nav-link {
-    padding: 0.42rem 0.6rem;
-    border-radius: 11px;
-    font-size: 0.93rem;
+    padding: 0.45rem 0.72rem;
+    border-radius: 12px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #334155 !important;
     transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
 }
 
 .navbar-custom .nav-link:hover {
-    background: rgba(16, 185, 129, 0.10);
+    background: rgba(16, 185, 129, 0.11);
+    color: #047857 !important;
     transform: translateY(-1px);
 }
 
 .navbar-custom .nav-link.ui-active {
-    background: linear-gradient(120deg, rgba(16, 185, 129, 0.16), rgba(6, 182, 212, 0.12));
-    color: #047857 !important;
-    box-shadow: inset 0 0 0 1px rgba(16, 185, 129, 0.22);
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.18), rgba(6, 182, 212, 0.14));
+    color: #065f46 !important;
+    box-shadow: inset 0 0 0 1px rgba(16, 185, 129, 0.28);
 }
 
 .navbar-custom .navbar-collapse > .d-flex {
@@ -138,7 +287,6 @@ body::after {
     row-gap: 0.35rem;
 }
 
-/* keep the admin name/title compact so it cannot stretch the bar */
 .navbar-custom .text-end {
     max-width: 170px;
 }
@@ -151,7 +299,18 @@ body::after {
     white-space: nowrap;
 }
 
-/* gradient brand wordmark */
+.brand-mark-3d {
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(145deg, #10b981, #0891b2);
+    color: #fff;
+    box-shadow: 0 8px 18px -4px rgba(16, 185, 129, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+
 .navbar-brand > div > span:first-child {
     background: linear-gradient(100deg, #047857, #0891b2);
     -webkit-background-clip: text;
@@ -159,28 +318,35 @@ body::after {
     color: transparent;
 }
 
-/* ---------- Buttons ---------- */
+/* ---------- 3D Tactile Buttons ---------- */
 .btn {
-    transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+    border-radius: 12px !important;
+    font-weight: 600 !important;
+    transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, background 0.2s ease, filter 0.2s ease;
 }
 
 .btn:active,
 .btn.ui-pressed {
-    transform: scale(0.97);
+    transform: translateY(1px) scale(0.975) !important;
 }
 
 .btn-emerald {
     position: relative;
     overflow: hidden;
-    background: linear-gradient(135deg, #10b981, #059669);
-    box-shadow: 0 10px 24px rgba(16, 185, 129, 0.26);
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%) !important;
+    color: #ffffff !important;
+    border: none !important;
+    box-shadow:
+        0 10px 24px -6px rgba(16, 185, 129, 0.45),
+        0 -2px 0 rgba(0, 0, 0, 0.14) inset,
+        0 1px 0 rgba(255, 255, 255, 0.35) inset !important;
 }
 
 .btn-emerald::before {
     content: "";
     position: absolute;
     top: 0;
-    left: -60%;
+    left: -65%;
     width: 45%;
     height: 100%;
     background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.35), transparent);
@@ -190,39 +356,272 @@ body::after {
 
 .btn-emerald:hover {
     transform: translateY(-2px);
-    box-shadow: 0 16px 34px rgba(16, 185, 129, 0.34);
+    box-shadow:
+        0 16px 32px -6px rgba(16, 185, 129, 0.5),
+        0 -2px 0 rgba(0, 0, 0, 0.14) inset !important;
 }
 
 .btn-emerald:hover::before {
-    left: 115%;
+    left: 120%;
 }
 
-/* ---------- Utility + controls ---------- */
+.btn-3d-ai {
+    background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%) !important;
+    color: #fff !important;
+    border: none !important;
+    box-shadow:
+        0 10px 24px -6px rgba(99, 102, 241, 0.45),
+        0 -2px 0 rgba(0, 0, 0, 0.16) inset,
+        0 1px 0 rgba(255, 255, 255, 0.3) inset !important;
+}
+
+.btn-3d-ai:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 16px 32px -6px rgba(99, 102, 241, 0.52) !important;
+}
+
+/* ---------- Interactive 3D Voter Stepper Rail ---------- */
+.voter-stepper {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    flex-wrap: wrap;
+}
+
+.step-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.42rem 0.85rem;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    background: rgba(255, 255, 255, 0.72);
+    border: 1px solid rgba(148, 163, 184, 0.25);
+    color: #64748b;
+    box-shadow: 0 4px 10px rgba(15, 23, 42, 0.04);
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.step-pill.is-done {
+    background: rgba(16, 185, 129, 0.14);
+    border-color: rgba(16, 185, 129, 0.32);
+    color: #047857;
+}
+
+.step-pill.is-active {
+    background: linear-gradient(135deg, #10b981, #059669);
+    border-color: transparent;
+    color: #ffffff;
+    box-shadow: 0 8px 18px -4px rgba(16, 185, 129, 0.45);
+    transform: translateY(-1px);
+}
+
+/* ---------- 3D Candidate Ballot Cards ---------- */
+.candidate-card {
+    position: relative;
+    border-radius: 20px !important;
+    background: linear-gradient(160deg, rgba(255, 255, 255, 0.96), rgba(248, 250, 252, 0.88)) !important;
+    border: 1.5px solid rgba(203, 213, 225, 0.6) !important;
+    box-shadow: 0 10px 24px -8px rgba(15, 23, 42, 0.08), inset 0 1px 0 #fff !important;
+    transform-style: preserve-3d;
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease, border-color 0.25s ease !important;
+    cursor: pointer;
+}
+
+.candidate-card:hover {
+    transform: translateY(-4px) scale(1.01);
+    border-color: rgba(16, 185, 129, 0.5) !important;
+    box-shadow: 0 20px 36px -10px rgba(16, 185, 129, 0.2) !important;
+}
+
+.candidate-card.is-selected {
+    background: linear-gradient(155deg, rgba(236, 253, 245, 0.98), rgba(255, 255, 255, 0.96)) !important;
+    border: 2px solid #10b981 !important;
+    box-shadow:
+        0 20px 40px -10px rgba(16, 185, 129, 0.28),
+        0 0 0 4px rgba(16, 185, 129, 0.14) !important;
+    transform: translateY(-5px);
+}
+
+.candidate-card .select-pill {
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 0.3rem 0.75rem;
+    border-radius: 999px;
+    background: #f1f5f9;
+    color: #475569;
+    transition: all 0.2s ease;
+}
+
+.candidate-card.is-selected .select-pill {
+    background: #10b981;
+    color: #fff;
+}
+
+/* ---------- 3D Blockchain Nodes ---------- */
+.block-node-3d {
+    position: relative;
+}
+
+.chain-connector {
+    width: 2px;
+    height: 22px;
+    margin: 0 auto;
+    background: linear-gradient(to bottom, #10b981, #06b6d4);
+    position: relative;
+}
+
+.chain-connector::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 10px;
+    height: 10px;
+    transform: translate(-50%, -50%) rotate(45deg);
+    background: #fff;
+    border: 2px solid #10b981;
+    border-radius: 2px;
+}
+
+/* ---------- Modern Inputs, Tables, Modals ---------- */
+.form-control,
+.form-select {
+    background: rgba(255, 255, 255, 0.92) !important;
+    border: 1.5px solid rgba(203, 213, 225, 0.75) !important;
+    border-radius: 12px !important;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease !important;
+}
+
+.input-group > .input-group-text {
+    background: rgba(248, 250, 252, 0.9) !important;
+    border: 1.5px solid rgba(203, 213, 225, 0.75) !important;
+    border-radius: 12px 0 0 12px !important;
+}
+
+.input-group > .form-control {
+    border-radius: 0 12px 12px 0 !important;
+}
+
+.input-group > .form-control:not(:last-child) {
+    border-radius: 0 !important;
+}
+
+.input-group > .btn:last-child {
+    border-radius: 0 12px 12px 0 !important;
+}
+
+.form-control:focus,
+.form-select:focus {
+    background: #ffffff !important;
+    border-color: rgba(16, 185, 129, 0.65) !important;
+    box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.14) !important;
+}
+
+.table {
+    border-collapse: separate;
+    border-spacing: 0 6px;
+}
+
+.table thead th {
+    border: none !important;
+    background: rgba(241, 245, 249, 0.85) !important;
+    color: #475569 !important;
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding: 0.85rem 1rem !important;
+}
+
+.table thead th:first-child { border-radius: 12px 0 0 12px; }
+.table thead th:last-child  { border-radius: 0 12px 12px 0; }
+
+.table tbody tr {
+    background: rgba(255, 255, 255, 0.78);
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+    transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+}
+
+.table tbody tr:hover {
+    background: #ffffff;
+    transform: translateY(-1px);
+    box-shadow: 0 8px 20px -6px rgba(15, 23, 42, 0.08);
+}
+
+.table tbody td {
+    border-top: 1px solid rgba(226, 232, 240, 0.55) !important;
+    border-bottom: 1px solid rgba(226, 232, 240, 0.55) !important;
+    padding: 0.85rem 1rem !important;
+}
+
+.table tbody td:first-child {
+    border-left: 1px solid rgba(226, 232, 240, 0.55) !important;
+    border-radius: 12px 0 0 12px;
+}
+
+.table tbody td:last-child {
+    border-right: 1px solid rgba(226, 232, 240, 0.55) !important;
+    border-radius: 0 12px 12px 0;
+}
+
+.modal-content {
+    background: rgba(255, 255, 255, 0.96) !important;
+    backdrop-filter: blur(22px) !important;
+    border: 1px solid rgba(255, 255, 255, 0.9) !important;
+    border-radius: 24px !important;
+    box-shadow: 0 30px 60px -15px rgba(15, 23, 42, 0.22) !important;
+}
+
+/* ---------- Utilities ---------- */
 .text-gradient {
-    background: linear-gradient(100deg, #059669 0%, #0891b2 55%, #6366f1 100%);
+    background: linear-gradient(105deg, #059669 0%, #0891b2 55%, #6366f1 100%);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent !important;
     -webkit-text-fill-color: transparent;
 }
 
-.form-control:focus,
-.form-select:focus {
-    border-color: rgba(16, 185, 129, 0.55);
-    box-shadow: 0 0 0 0.25rem rgba(16, 185, 129, 0.16);
-    transition: box-shadow 0.2s ease, border-color 0.2s ease;
+.copy-chip {
+    cursor: pointer;
+    transition: background 0.2s ease, transform 0.15s ease;
 }
 
-.badge {
-    letter-spacing: 0.1px;
+.copy-chip:hover {
+    background: rgba(16, 185, 129, 0.12) !important;
+    transform: translateY(-1px);
+}
+
+.ui-toast {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    z-index: 1090;
+    background: #0f172a;
+    color: #fff;
+    padding: 0.65rem 1.1rem;
+    border-radius: 14px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    box-shadow: 0 14px 30px rgba(15, 23, 42, 0.25);
+    opacity: 0;
+    transform: translateY(12px);
+    pointer-events: none;
+    transition: opacity 0.22s ease, transform 0.22s ease;
+}
+
+.ui-toast.show {
+    opacity: 1;
+    transform: translateY(0);
 }
 
 /* ---------- Scroll reveal ---------- */
 .ui-reveal {
     opacity: 0;
     transform: translateY(16px);
-    transition: opacity 0.6s ease,
-                transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+    transition: opacity 0.55s ease, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .ui-reveal.ui-in {
@@ -232,14 +631,19 @@ body::after {
 
 /* ---------- Reduced motion & print ---------- */
 @media (prefers-reduced-motion: reduce) {
-    body::before { animation: none; }
+    body::before,
+    .hero-3d-ring { animation: none; }
+    body::before,
+    .hero-3d-orb { transform: none; transition: none; }
     .ui-reveal { opacity: 1; transform: none; transition: none; }
-    .glass-card, .btn, .btn-emerald::before { transition: none; }
+    .glass-card, .btn, .btn-emerald::before, .candidate-card { transition: none; }
 }
 
 @media print {
     body::before,
-    body::after { display: none !important; }
+    body::after,
+    .hero-3d-ring,
+    .ui-toast { display: none !important; }
     .ui-reveal { opacity: 1 !important; transform: none !important; }
-    .glass-card { box-shadow: none !important; backdrop-filter: none !important; }
+    .glass-card { box-shadow: none !important; backdrop-filter: none !important; border: 1px solid #cbd5e1 !important; }
 }
